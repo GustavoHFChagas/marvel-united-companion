@@ -22,6 +22,7 @@ import { TEAM_DECKS } from '../data/teams';
 import { PET_COMPANIONS, SYMBIOTE_COMPANIONS } from '../data/companions';
 import { THEME_LABELS, ThemeTag } from '../types/marvel';
 import { getCharacterImage } from '../utils/imageHelper';
+import { ActionText, THEME_ICONS } from './ActionText';
 import {
   findCompatibleTeamDecks,
   findEquipmentForHeroes,
@@ -331,8 +332,9 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
               {activeVillain.themes.map((t) => (
                 <span
                   key={t}
-                  className="rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-300"
+                  className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-300"
                 >
+                  <span>{THEME_ICONS[t]}</span>
                   {THEME_LABELS[t]}
                 </span>
               ))}
@@ -527,9 +529,11 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
                         {eq.owner}
                       </span>
                     </div>
-                    <p className="mt-1 text-slate-300">{eq.front}</p>
+                    <p className="mt-1 text-slate-300">
+                      <ActionText text={eq.front} />
+                    </p>
                     <p className="mt-1 text-[11px] text-amber-300/90">
-                      {eq.back}
+                      <ActionText text={eq.back} />
                     </p>
                   </div>
                 ))}

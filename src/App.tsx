@@ -1,10 +1,20 @@
 import { useEffect, useState } from 'react';
-import { Compass, Layers, Map as MapIcon, Shield, BookOpen } from 'lucide-react';
+import {
+  Compass,
+  Layers,
+  Map as MapIcon,
+  Shield,
+  BookOpen,
+  HelpCircle,
+} from 'lucide-react';
 import { EXPANSIONS } from './data/expansions';
 import { CollectionView } from './components/CollectionView';
 import { ThematicHelper } from './components/ThematicHelper';
+import { CampaignsView } from './components/CampaignsView';
+import { MegaverseView } from './components/MegaverseView';
+import { HowToPlayView } from './components/HowToPlayView';
 
-type Tab = 'helper' | 'collection' | 'campaigns' | 'megaverse';
+type Tab = 'helper' | 'collection' | 'campaigns' | 'megaverse' | 'howtoplay';
 
 const STORAGE_KEY = 'mu-helper-owned-expansions-v1';
 
@@ -112,7 +122,7 @@ export default function App() {
               }`}
             >
               <BookOpen className="h-4 w-4" />
-              Campanhas (Fase 2)
+              Campanhas & Modos
             </button>
             <button
               type="button"
@@ -124,7 +134,19 @@ export default function App() {
               }`}
             >
               <MapIcon className="h-4 w-4" />
-              Megaverse (Fase 3)
+              Megaverse
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('howtoplay')}
+              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition ${
+                activeTab === 'howtoplay'
+                  ? 'bg-red-600 text-white'
+                  : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800'
+              }`}
+            >
+              <HelpCircle className="h-4 w-4" />
+              Como Jogar
             </button>
           </nav>
         </div>
@@ -143,33 +165,12 @@ export default function App() {
           />
         )}
         {activeTab === 'campaigns' && (
-          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-8 text-center">
-            <BookOpen className="mx-auto mb-3 h-10 w-10 text-amber-400" />
-            <h2 className="text-xl font-bold text-white">
-              Fase 2: Campanhas Oficiais (Campaign Decks)
-            </h2>
-            <p className="mx-auto mt-2 max-w-xl text-sm text-slate-400">
-              Em breve: tracker completo das 8 campanhas oficiais (Age of
-              Apocalypse, Age of Ultron, Avengers vs. X-Men, Dark Phoenix Saga,
-              Maximum Carnage, War of Kings, World War Hulk, X-Cutioner&apos;s
-              Song) com controle de roster, eventos e sugestões temáticas de
-              locais e heróis.
-            </p>
-          </div>
+          <CampaignsView ownedExpansionIds={ownedExpansionIds} />
         )}
         {activeTab === 'megaverse' && (
-          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-8 text-center">
-            <MapIcon className="mx-auto mb-3 h-10 w-10 text-sky-400" />
-            <h2 className="text-xl font-bold text-white">
-              Fase 3: Mapa Interativo do Megaverse
-            </h2>
-            <p className="mx-auto mt-2 max-w-xl text-sm text-slate-400">
-              Em breve: réplica estática do mapa do Megaverse com nós, portais,
-              save/export JSON e integração direta com o Helper Temático em cada
-              batalha.
-            </p>
-          </div>
+          <MegaverseView ownedExpansionIds={ownedExpansionIds} />
         )}
+        {activeTab === 'howtoplay' && <HowToPlayView />}
       </main>
     </div>
   );
