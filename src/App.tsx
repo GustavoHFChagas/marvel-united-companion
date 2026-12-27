@@ -1,12 +1,20 @@
 import { useEffect, useState } from 'react';
-import { Compass, Layers, Map as MapIcon, Shield, BookOpen } from 'lucide-react';
+import {
+  Compass,
+  Layers,
+  Map as MapIcon,
+  Shield,
+  BookOpen,
+  HelpCircle,
+} from 'lucide-react';
 import { EXPANSIONS } from './data/expansions';
 import { CollectionView } from './components/CollectionView';
 import { ThematicHelper } from './components/ThematicHelper';
 import { CampaignsView } from './components/CampaignsView';
 import { MegaverseView } from './components/MegaverseView';
+import { HowToPlayView } from './components/HowToPlayView';
 
-type Tab = 'helper' | 'collection' | 'campaigns' | 'megaverse';
+type Tab = 'helper' | 'collection' | 'campaigns' | 'megaverse' | 'howtoplay';
 
 const STORAGE_KEY = 'mu-helper-owned-expansions-v1';
 
@@ -128,6 +136,18 @@ export default function App() {
               <MapIcon className="h-4 w-4" />
               Megaverse
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('howtoplay')}
+              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition ${
+                activeTab === 'howtoplay'
+                  ? 'bg-red-600 text-white'
+                  : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800'
+              }`}
+            >
+              <HelpCircle className="h-4 w-4" />
+              Como Jogar
+            </button>
           </nav>
         </div>
       </header>
@@ -150,6 +170,7 @@ export default function App() {
         {activeTab === 'megaverse' && (
           <MegaverseView ownedExpansionIds={ownedExpansionIds} />
         )}
+        {activeTab === 'howtoplay' && <HowToPlayView />}
       </main>
     </div>
   );

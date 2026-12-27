@@ -19,6 +19,7 @@ import {
 import { LOCATIONS } from '../data/locations';
 import { VILLAINS } from '../data/villains';
 import { suggestLocations } from '../utils/thematicEngine';
+import { ActionText } from './ActionText';
 
 interface CampaignsViewProps {
   ownedExpansionIds: Set<string>;
@@ -316,7 +317,9 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
                   </h4>
                   <ul className="space-y-1 text-xs text-slate-200">
                     {activeGame.specialSetup.map((s) => (
-                      <li key={s}>• {s}</li>
+                      <li key={s}>
+                        • <ActionText text={s} />
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -328,7 +331,9 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
                 </h4>
                 <ul className="space-y-1 text-xs text-emerald-300">
                   {activeGame.outcomes.map((o) => (
-                    <li key={o}>• {o}</li>
+                    <li key={o}>
+                      • <ActionText text={o} />
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -418,7 +423,9 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
                           {revealed ? 'Revelado' : 'Oculto'}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-slate-300">{ev.effect}</p>
+                      <p className="mt-1 text-xs text-slate-300">
+                        <ActionText text={ev.effect} />
+                      </p>
                     </button>
                   );
                 })}
@@ -485,9 +492,11 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
                 </div>
                 <p className="text-[11px] text-slate-400">{ch.source}</p>
                 <p className="mt-2 text-xs text-sky-300">
-                  <strong>Setup:</strong> {ch.setup}
+                  <strong>Setup:</strong> <ActionText text={ch.setup} />
                 </p>
-                <p className="mt-1 text-xs text-slate-300">{ch.rules}</p>
+                <p className="mt-1 text-xs text-slate-300">
+                  <ActionText text={ch.rules} />
+                </p>
               </div>
             ))}
           </div>
@@ -559,7 +568,9 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-slate-300">{card.text}</p>
+                  <p className="mt-1 text-slate-300">
+                    <ActionText text={card.text} />
+                  </p>
                 </div>
               ))}
             </div>
