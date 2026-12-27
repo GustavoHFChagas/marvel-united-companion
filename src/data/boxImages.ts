@@ -1,0 +1,53 @@
+const BASE =
+  'https://raw.githubusercontent.com/SergioGranSol/marvel-united-randomizer/main/static/img/cover/';
+
+export const EXPANSION_BOX_ART: Record<string, string> = {
+  'avengers-core': `${BASE}MarvelUnited.png`,
+  'xmen-core': `${BASE}MarvelUnitedX-Men.png`,
+  'xmen-core-ks': `${BASE}MarvelUnitedX-Men.png`,
+  'multiverse-core': `${BASE}MarvelUnitedMultiverse.png`,
+  'multiverse-core-ks': `${BASE}MarvelUnitedMultiverse.png`,
+  'spider-geddon': `${BASE}MarvelUnitedSpider-Geddon.png`,
+  annihilation: `${BASE}Annihilation.png`,
+  'civil-war': `${BASE}CivilWar.png`,
+  'civil-war-ks': `${BASE}CivilWar.png`,
+  deadpool: `${BASE}Deadpool.png`,
+  'deadpool-ks': `${BASE}Deadpool.png`,
+  'spider-verse': `${BASE}EntertheSpider-Verse.png`,
+  'spider-verse-ks': `${BASE}EntertheSpider-Verse.png`,
+  guardians: `${BASE}GuardiansoftheGalaxyRemix.png`,
+  'guardians-ks': `${BASE}GuardiansoftheGalaxyRemix.png`,
+  'maximum-carnage': `${BASE}MaximumCarnage.png`,
+  'phoenix-five': `${BASE}PhoenixFive.png`,
+  'black-panther': `${BASE}RiseoftheBlackPanther.png`,
+  'secret-invasion': `${BASE}SecretInvasion.png`,
+  'tales-of-asgard': `${BASE}TalesofAsgard.png`,
+  'tales-of-asgard-ks': `${BASE}TalesofAsgard.png`,
+  'war-of-kings': `${BASE}WarofKings.png`,
+  'witching-hour': `${BASE}WitchingHour.png`,
+  'world-war-hulk': `${BASE}WorldWarHulk.png`,
+  'world-war-hulk-ks': `${BASE}WorldWarHulk.png`,
+  'x-force': `${BASE}X-Force.png`,
+  'xmen-blue': `${BASE}BlueTeam.png`,
+  'xmen-blue-ks': `${BASE}BlueTeam.png`,
+  'first-class': `${BASE}FirstClass.png`,
+  'xmen-gold': `${BASE}GoldTeam.png`,
+  'xmen-gold-ks': `${BASE}GoldTeam.png`,
+  'age-of-apocalypse': `${BASE}TheAgeofApocalypse.png`,
+  horsemen: `${BASE}TheHorsemenofApocalypse.png`,
+  'days-of-future-past': `${BASE}DaysofFuturePast.png`,
+  'infinity-gauntlet': `${BASE}TheInfinityGauntlet.png`,
+  'return-of-the-sinister-six': `${BASE}ReturnoftheSinisterSix.png`,
+  'season-1-stretch-goals': `${BASE}UnitedPromos.png`,
+  'season-2-stretch-goals': `${BASE}MutantPromos.png`,
+  'season-3-stretch-goals': `${BASE}MultiversePromos.png`,
+  'the-coming-of-galactus': `${BASE}TheComingofGalactus.png`,
+  'fantastic-four': `${BASE}FantasticFour.png`,
+  'symbiote-companions': `${BASE}ConventionExclusives.png`,
+  'pet-companions': `${BASE}MultiversePromos.png`,
+  'fin-fang-foom': `${BASE}MultiversePromos.png`,
+};
+
+export function getExpansionBoxArt(expansionId: string): string {
+  return EXPANSION_BOX_ART[expansionId] ?? `${BASE}CMON.png`;
+}

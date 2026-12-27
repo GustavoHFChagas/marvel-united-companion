@@ -145,6 +145,11 @@ describe('thematicEngine', () => {
     const initialReachable = computeReachableNodeIds(journey, new Set());
     expect(initialReachable.has('mv-klaw')).toBe(true);
     expect(initialReachable.has('j-wakandans')).toBe(false);
+    expect(initialReachable.has('j-spidey-2099')).toBe(false);
+    expect(initialReachable.has('mv-emperor-doom')).toBe(false);
+    expect(
+      journey.nodes.find((n) => n.id === 'j-gate-doom')?.gateCost?.PLANET,
+    ).toBe(3);
 
     // Defeating Klaw grants 1 Brain, 2 Gear and unlocks the gate node
     const klawNode = journey.nodes.find((n) => n.id === 'mv-klaw')!;
