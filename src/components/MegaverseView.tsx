@@ -28,6 +28,7 @@ import {
   MegaverseTagKey,
   MegaverseVillainNode,
 } from '../data/megaverse';
+import type { HeroSuggestion } from '../types/marvel';
 import { LOCATIONS } from '../data/locations';
 import { HEROES } from '../data/heroes';
 import { VILLAINS } from '../data/villains';
@@ -236,11 +237,6 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
     });
   }, [matchedVillain, ownedExpansionIds]);
 
-  const mvSuggestedTeam = useMemo(
-    () => suggestBalancedTeam(nodeHeroes, mvTeamSize, mvTeamSeed),
-    [nodeHeroes, mvTeamSize, mvTeamSeed],
-  );
-
   const heroEntries = useMemo(
     () => Object.entries(save.heroes),
     [save.heroes],
@@ -253,6 +249,46 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
       return h.area === requiredArea || h.area === 'BOTH';
     });
   }, [heroEntries, requiredArea]);
+
+  const mvAvailableHeroPool = useMemo<HeroSuggestion[]>(() => {
+    const rested = eligibleBattleHeroes.filter(([, h]) => h.cooldown === 0);
+    const source =
+      rested.length >= mvTeamSize ? rested : eligibleBattleHeroes;
+    const thematicIds = new Set(nodeHeroes.map((n) => n.hero.id));
+
+    return source
+      .map(([key, h]) => {
+        const normKey = key.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const matched =
+          HEROES.find((hero) => hero.id.replace(/[^a-z0-9]/g, '') === normKey) ??
+          HEROES.find(
+            (hero) => hero.name.toLowerCase().replace(/[^a-z0-9]/g, '') === normKey,
+          ) ?? {
+            id: key.toLowerCase().replace(/_/g, '-'),
+            name: formatHeroKey(key),
+            expansionId: 'multiverse-core',
+            isAntiHero: false,
+            affiliations: [],
+            themes: [],
+          };
+        const isThematic = thematicIds.has(matched.id);
+        return {
+          hero: matched,
+          score: (h.cooldown === 0 ? 50 : 0) + (isThematic ? 20 : 0),
+          reasons: [
+            h.cooldown === 0
+              ? 'Disponível no seu save'
+              : `Em descanso (⏳${h.cooldown})`,
+          ],
+        };
+      })
+      .sort((a, b) => b.score - a.score);
+  }, [eligibleBattleHeroes, mvTeamSize, nodeHeroes]);
+
+  const mvSuggestedTeam = useMemo(
+    () => suggestBalancedTeam(mvAvailableHeroPool, mvTeamSize, mvTeamSeed),
+    [mvAvailableHeroPool, mvTeamSize, mvTeamSeed],
+  );
 
   function selectSection(id: string) {
     setSelectedSectionId(id);
@@ -959,8 +995,8 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
                   </div>
                   <div className="border-t border-slate-800 pt-3 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-[11px] font-black uppercase text-sky-300">
-                        <span>Time Sugerido:</span>
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-black uppercase text-sky-300">
+                        <span>Time Sugerido ({eligibleBattleHeroes.length} disp.):</span>
                         <select
                           value={mvTeamSize}
                           onChange={(e) => setMvTeamSize(Number(e.target.value))}
