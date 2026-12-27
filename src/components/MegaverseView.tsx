@@ -42,6 +42,7 @@ import {
 import {
   applyGateUnlock,
   applyNodeRewards,
+  canAffordGate,
   computeReachableNodeIds,
 } from '../utils/megaverseEngine';
 import { MegaverseGraphBoard } from './MegaverseGraphBoard';
@@ -133,6 +134,27 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
     () => computeReachableNodeIds(activeGraph, completedSet),
     [activeGraph, completedSet],
   );
+
+  const readyGates = useMemo(() => {
+    const list: Array<{ sectionName: string; node: GraphNode }> = [];
+    for (const sec of MEGAVERSE_SECTIONS) {
+      const g =
+        SECTION_GRAPHS[sec.id] ??
+        buildFallbackSectionGraph(sec.id, sec.villains, sec.unlocks);
+      const reach = computeReachableNodeIds(g, completedSet);
+      for (const node of g.nodes) {
+        if (
+          node.type === 'gate' &&
+          reach.has(node.id) &&
+          !completedSet.has(node.id) &&
+          canAffordGate(node, save)
+        ) {
+          list.push({ sectionName: sec.name, node });
+        }
+      }
+    }
+    return list;
+  }, [completedSet, save]);
 
   const defeatedVillainsList = useMemo(() => {
     const list: Array<{
@@ -932,6 +954,99 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
       {/* TAB 2: GASTAR & UNLOCK */}
       {mvTab === 'spend' && (
         <div className="space-y-5">
+          {/* Ready to Spend Now (Unlocked & Affordable) */}
+          <div className="rounded-2xl border-2 border-amber-400/50 bg-gradient-to-r from-amber-950/40 via-slate-900 to-indigo-950/40 p-4 shadow-lg space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-black uppercase text-amber-300">
+                🔓 Pronto para Gastar Agora (Destravado &amp; Disponível)
+              </h3>
+              <span className="text-xs text-slate-300">
+                {readyGates.length} gates abertos para pagar •{' '}
+                {save.specialRewards.PORTAL ?? 0} Portais 🌀 •{' '}
+                {save.specialRewards.RECOVER ?? 0} Recover ❤️
+              </span>
+            </div>
+
+            {readyGates.length === 0 &&
+            (save.specialRewards.PORTAL ?? 0) === 0 &&
+            (save.specialRewards.RECOVER ?? 0) === 0 ? (
+              <p className="text-xs text-slate-400">
+                Nenhum gasto imediato disponível no momento. Derrote vilões para
+                ganhar Chaves, Engrenagens, Cérebros, Estrelas ou Portais!
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {readyGates.length > 0 && (
+                  <div>
+                    <p className="mb-1.5 text-[11px] font-bold uppercase text-slate-300">
+                      Gates Alcançáveis &amp; Pagáveis:
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {readyGates.map(({ sectionName, node }) => (
+                        <button
+                          key={node.id}
+                          type="button"
+                          onClick={() => handlePayGate(node)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-500 px-3 py-1.5 text-xs font-black text-slate-950 shadow transition hover:bg-amber-400"
+                        >
+                          <span>🔓 {sectionName}:</span>
+                          <span>{node.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {(save.specialRewards.PORTAL ?? 0) > 0 && (
+                  <div>
+                    <p className="mb-1.5 text-[11px] font-bold uppercase text-indigo-300">
+                      Gastar 1 🌀 Portal (liberar Herói para Av/X + Multiverse):
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {heroEntries
+                        .filter(([, h]) => !h.dead && !h.crossover)
+                        .map(([key, h]) => (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => spendPortalOnHero(key)}
+                            className="rounded-lg border border-indigo-400/50 bg-indigo-950/60 px-2.5 py-1 text-xs font-bold text-indigo-200 hover:bg-indigo-900"
+                          >
+                            🌀 {formatHeroKey(key)} ({h.area})
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+                )}
+
+                {(save.specialRewards.RECOVER ?? 0) > 0 && deadCount > 0 && (
+                  <div>
+                    <p className="mb-1.5 text-[11px] font-bold uppercase text-rose-300">
+                      Gastar 1 ❤️ Recover (reviver Herói morto):
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {heroEntries
+                        .filter(([, h]) => h.dead)
+                        .map(([key]) => (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => {
+                              adjustSpecialReward('RECOVER', -1);
+                              toggleHeroDead(key);
+                            }}
+                            className="rounded-lg border border-rose-400/50 bg-rose-950/60 px-2.5 py-1 text-xs font-bold text-rose-200 hover:bg-rose-900"
+                          >
+                            ❤️ Reviver {formatHeroKey(key)}
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
           {/* Tags */}
           <div className="rounded-2xl border-2 border-slate-800 bg-slate-900/80 p-4 space-y-3">
             <h3 className="text-sm font-black uppercase text-white">
