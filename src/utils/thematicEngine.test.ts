@@ -15,6 +15,12 @@ import {
   DEFAULT_MEGAVERSE_SAVE,
   MEGAVERSE_SECTIONS,
 } from '../data/megaverse';
+import { SECTION_GRAPHS } from '../data/megaverseGraph';
+import {
+  applyGateUnlock,
+  applyNodeRewards,
+  computeReachableNodeIds,
+} from './megaverseEngine';
 import {
   findCompatibleTeamDecks,
   findEquipmentForHeroes,
@@ -129,5 +135,44 @@ describe('thematicEngine', () => {
     expect(MEGAVERSE_SECTIONS).toHaveLength(18);
     expect(DEFAULT_MEGAVERSE_SAVE.specialRewards.PORTAL).toBe(2);
     expect(DEFAULT_MEGAVERSE_SAVE.connectedPaths).toContain('JOURNEY_GROUP_1');
+  });
+
+  it('enforces Megaverse graph gating and auto-rewards for Klaw and Cosmic Ghost Rider', () => {
+    const journey = SECTION_GRAPHS.JOURNEY;
+    const initialReachable = computeReachableNodeIds(journey, new Set());
+    expect(initialReachable.has('mv-klaw')).toBe(true);
+    expect(initialReachable.has('j-wakandans')).toBe(false);
+
+    // Defeating Klaw grants 1 Brain, 2 Gear and unlocks the gate node
+    const klawNode = journey.nodes.find((n) => n.id === 'mv-klaw')!;
+    const afterKlaw = applyNodeRewards(klawNode, DEFAULT_MEGAVERSE_SAVE);
+    expect(afterKlaw.tags.BRAIN).toBe(1);
+    expect(afterKlaw.tags.GEAR).toBe(2);
+
+    const afterKlawReachable = computeReachableNodeIds(
+      journey,
+      new Set(afterKlaw.completedBtns),
+    );
+    expect(afterKlawReachable.has('j-gate-wakanda')).toBe(true);
+    expect(afterKlawReachable.has('j-wakandans')).toBe(false);
+
+    // Paying 1 Key opens Wakandans
+    const gateNode = journey.nodes.find((n) => n.id === 'j-gate-wakanda')!;
+    const withKey = { ...afterKlaw, tags: { ...afterKlaw.tags, KEY: 1 } };
+    const afterGate = applyGateUnlock(gateNode, withKey);
+    expect(afterGate.tags.KEY).toBe(0);
+    const afterGateReachable = computeReachableNodeIds(
+      journey,
+      new Set(afterGate.completedBtns),
+    );
+    expect(afterGateReachable.has('j-wakandans')).toBe(true);
+
+    // Defeating Cosmic Ghost Rider grants hero + Planet + Magic + Gear + 1 Portal
+    const cgrNode = journey.nodes.find((n) => n.id === 'mv-cosmic-gr')!;
+    const afterCgr = applyNodeRewards(cgrNode, afterGate);
+    expect(afterCgr.heroes.COSMIC_GHOST_RIDER).toBeDefined();
+    expect(afterCgr.tags.PLANET).toBe(1);
+    expect(afterCgr.tags.MAGIC).toBe(1);
+    expect(afterCgr.specialRewards.PORTAL).toBe(3);
   });
 });
