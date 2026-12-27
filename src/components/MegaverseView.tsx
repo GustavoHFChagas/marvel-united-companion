@@ -868,16 +868,19 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
                       Regra v2.1: Vitória aplica <strong>2 rodadas</strong> de
                       cansaço; Derrota elimina os Heróis!
                     </p>
-                    <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
+                    <div className="flex max-h-48 flex-wrap gap-1.5 overflow-y-auto">
                       {eligibleBattleHeroes.map(([key, h]) => {
                         const picked = battleHeroKeys.includes(key);
                         const exhausted = h.cooldown > 0;
+                        const hs = getHeroBggStat(
+                          key.toLowerCase().replace(/_/g, '-'),
+                        );
                         return (
                           <button
                             key={key}
                             type="button"
                             onClick={() => toggleBattleHero(key)}
-                            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
+                            className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
                               picked
                                 ? 'border-sky-400 bg-sky-600 text-white'
                                 : exhausted
@@ -885,7 +888,15 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
                                   : 'border-slate-700 bg-slate-950 text-slate-200 hover:border-slate-600'
                             }`}
                           >
-                            {formatHeroKey(key)}
+                            <span>{formatHeroKey(key)}</span>
+                            <span className="rounded bg-slate-900/70 px-1 py-0.5 text-[9px] font-black text-amber-300">
+                              {hs.tier}
+                            </span>
+                            {hs.build && (
+                              <span className="text-[10px]" title={hs.build}>
+                                {BUILD_BADGE_META[hs.build].icon}
+                              </span>
+                            )}
                             {exhausted && (
                               <span className="text-[10px]">
                                 (⏳{h.cooldown})
@@ -962,14 +973,44 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
                           ))}
                         </select>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setMvTeamSeed((s) => s + 1)}
-                        className="inline-flex items-center gap-1 rounded bg-sky-500 px-2 py-0.5 text-[10px] font-black text-slate-950 hover:bg-sky-400"
-                      >
-                        <Dices className="h-3 w-3" />
-                        Sugerir Outro
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setMvTeamSeed((s) => s + 1)}
+                          className="inline-flex items-center gap-1 rounded bg-sky-500 px-2 py-0.5 text-[10px] font-black text-slate-950 hover:bg-sky-400"
+                        >
+                          <Dices className="h-3 w-3" />
+                          Sugerir Outro
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const suggestedNorms = mvSuggestedTeam.map((h) =>
+                              h.id.replace(/[^a-z0-9]/g, ''),
+                            );
+                            const matchedKeys = eligibleBattleHeroes
+                              .filter(([key]) => {
+                                const normKey = key
+                                  .toLowerCase()
+                                  .replace(/[^a-z0-9]/g, '');
+                                return suggestedNorms.some(
+                                  (sn) =>
+                                    sn === normKey ||
+                                    sn.includes(normKey) ||
+                                    normKey.includes(sn),
+                                );
+                              })
+                              .map(([key]) => key)
+                              .slice(0, mvTeamSize);
+                            if (matchedKeys.length > 0) {
+                              setBattleHeroKeys(matchedKeys);
+                            }
+                          }}
+                          className="rounded border border-sky-400/40 bg-sky-950 px-2 py-0.5 text-[10px] font-bold text-sky-200 hover:bg-sky-900"
+                        >
+                          Aplicar Time
+                        </button>
+                      </div>
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {mvSuggestedTeam.map((h) => {
@@ -1025,14 +1066,35 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
             </div>
 
             {readyGates.length === 0 &&
+            readyGraphUnlocks.length === 0 &&
             (save.specialRewards.PORTAL ?? 0) === 0 &&
             (save.specialRewards.RECOVER ?? 0) === 0 ? (
               <p className="text-xs text-slate-400">
-                Nenhum gasto imediato disponível no momento. Derrote vilões para
-                ganhar Chaves, Engrenagens, Cérebros, Estrelas ou Portais!
+                Nenhum gasto ou desbloqueio pendente nos caminhos abertos.
+                Derrote vilões ou interaja com o grafo para liberar novos nós!
               </p>
             ) : (
               <div className="space-y-3">
+                {readyGraphUnlocks.length > 0 && (
+                  <div>
+                    <p className="mb-1.5 text-[11px] font-bold uppercase text-sky-300">
+                      Desbloquear Heróis / Itens Alcançáveis no Grafo ({readyGraphUnlocks.length}):
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {readyGraphUnlocks.map(({ sectionName, node }) => (
+                        <button
+                          key={node.id}
+                          type="button"
+                          onClick={() => handleClaimHeroOrUnlock(node)}
+                          className="rounded-lg border border-sky-400/50 bg-sky-950/40 px-2.5 py-1 text-xs font-bold text-sky-200 hover:bg-sky-900/60"
+                        >
+                          + {sectionName}: {node.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {readyGates.length > 0 && (
                   <div>
                     <p className="mb-1.5 text-[11px] font-bold uppercase text-slate-300">
@@ -1104,12 +1166,18 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
             )}
           </div>
 
-          {/* Tags (Mobile-friendly - / + steppers) */}
-          <div className="rounded-2xl border-2 border-slate-800 bg-slate-900/80 p-4 space-y-3">
-            <h3 className="text-sm font-black uppercase text-white">
-              Itens / Tags (use − / + no celular ou desktop)
-            </h3>
-            <div className="flex flex-wrap gap-2">
+          {/* Manual Inventory Override (Collapsed by default — most updates happen via Graph / Victory) */}
+          <details className="rounded-2xl border-2 border-slate-800 bg-slate-900/70 p-4">
+            <summary className="cursor-pointer text-xs font-black uppercase tracking-wide text-slate-300 hover:text-white">
+              ⚙️ Ajuste Manual de Inventário (opcional — itens já atualizam automaticamente via Grafo / Vitória)
+            </summary>
+            <div className="mt-4 space-y-4">
+              {/* Tags (Mobile-friendly - / + steppers) */}
+              <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-3">
+                <h3 className="text-sm font-black uppercase text-white">
+                  Itens / Tags (use − / + no celular ou desktop)
+                </h3>
+                <div className="flex flex-wrap gap-2">
               {displayedTags.map((tag) => {
                 const meta = MEGAVERSE_TAG_META[tag];
                 const count = save.tags[tag] ?? 0;
@@ -1239,31 +1307,10 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
                   },
                 )}
               </div>
-
-              <h3 className="pt-2 text-sm font-black uppercase text-white">
-                Desbloquear Heróis / Itens Alcançáveis no Grafo ({readyGraphUnlocks.length})
-              </h3>
-              {readyGraphUnlocks.length === 0 ? (
-                <p className="text-xs text-slate-400">
-                  Nenhum desbloqueio pendente nos caminhos abertos. Derrote
-                  vilões ou pague Gates para revelar novos nós!
-                </p>
-              ) : (
-                <div className="flex flex-wrap gap-1.5">
-                  {readyGraphUnlocks.map(({ sectionName, node }) => (
-                    <button
-                      key={node.id}
-                      type="button"
-                      onClick={() => handleClaimHeroOrUnlock(node)}
-                      className="rounded-lg border border-sky-400/50 bg-sky-950/40 px-2.5 py-1 text-xs font-bold text-sky-200 hover:bg-sky-900/60"
-                    >
-                      + {sectionName}: {node.label}
-                    </button>
-                  ))}
-                </div>
-              )}
+            </div>
             </div>
           </div>
+          </details>
 
           {/* Section Unlocks */}
           <div className="rounded-2xl border-2 border-slate-800 bg-slate-900/80 p-4 space-y-3">

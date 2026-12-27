@@ -29,7 +29,12 @@ import {
   getHeroBggStat,
   getVillainBggStat,
 } from '../data/bggStats';
-import { suggestHeroPool, suggestLocations } from '../utils/thematicEngine';
+import type { HeroSuggestion } from '../types/marvel';
+import {
+  suggestBalancedTeam,
+  suggestHeroPool,
+  suggestLocations,
+} from '../utils/thematicEngine';
 import { ActionText } from './ActionText';
 
 interface CampaignsViewProps {
@@ -70,6 +75,16 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
   );
   const [gauntletLocSeed, setGauntletLocSeed] = useState(0);
   const [selectedS6Ids, setSelectedS6Ids] = useState<string[]>(CLASSIC_S6_IDS);
+  const [campaignTeamSize, setCampaignTeamSize] = useState(3);
+  const [campaignTeamSeed, setCampaignTeamSeed] = useState(0);
+  const [pickedCampaignHeroes, setPickedCampaignHeroes] = useState<Set<string>>(
+    () => new Set(),
+  );
+  const [gauntletTeamSize, setGauntletTeamSize] = useState(3);
+  const [gauntletTeamSeed, setGauntletTeamSeed] = useState(0);
+  const [pickedGauntletHeroIds, setPickedGauntletHeroIds] = useState<
+    Set<string>
+  >(() => new Set());
   const [refFilter, setRefFilter] = useState<
     'all' | 'complication' | 'training' | 'battle-plan'
   >('all');
@@ -154,6 +169,72 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
       }),
     };
   }, [activeGauntlet, ownedExpansionIds, gauntletLocSeed]);
+
+  const campaignRosterItems = useMemo(() => {
+    const names = Array.from(
+      new Set([
+        ...campaign.startingRoster,
+        ...(activeGame?.mandatoryHeroes ?? []),
+      ]),
+    );
+    return names.map((name) => {
+      const norm = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const matched =
+        HEROES.find((h) => h.name.toLowerCase().replace(/[^a-z0-9]/g, '') === norm) ??
+        HEROES.find((h) => h.id.replace(/[^a-z0-9]/g, '') === norm) ?? {
+          id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          name,
+          expansionId: 'core',
+          isAntiHero: false,
+          affiliations: [],
+          themes: [],
+        };
+      const removed = progress.removedHeroes.includes(name);
+      const mandatory = Boolean(activeGame?.mandatoryHeroes?.includes(name));
+      return { name, hero: matched, removed, mandatory };
+    });
+  }, [campaign.startingRoster, activeGame, progress.removedHeroes]);
+
+  const campaignSuggestedTeam = useMemo(() => {
+    const activePool: HeroSuggestion[] = campaignRosterItems
+      .filter((item) => !item.removed)
+      .map((item) => ({
+        hero: item.hero,
+        score: item.mandatory ? 100 : 10,
+        reasons: [item.mandatory ? 'Obrigatório no cenário' : 'Roster da Campanha'],
+      }));
+    return suggestBalancedTeam(activePool, campaignTeamSize, campaignTeamSeed);
+  }, [campaignRosterItems, campaignTeamSize, campaignTeamSeed]);
+
+  const gauntletSuggestedTeam = useMemo(
+    () =>
+      suggestBalancedTeam(
+        gauntletSetup.heroes,
+        gauntletTeamSize,
+        gauntletTeamSeed,
+      ),
+    [gauntletSetup.heroes, gauntletTeamSize, gauntletTeamSeed],
+  );
+
+  const sinisterSixSummary = useMemo(() => {
+    const members = SINISTER_SIX_MEMBERS.filter((m) =>
+      selectedS6Ids.includes(m.id),
+    );
+    const diffs = members.map((m) => getVillainBggStat(m.id)?.difficulty ?? 3);
+    const totalDiff = diffs.reduce((acc, d) => acc + d, 0);
+    const avgDiff = members.length > 0 ? totalDiff / members.length : 0;
+    const threatLabel =
+      avgDiff >= 3.8
+        ? 'Extremo / Pesadelo'
+        : avgDiff >= 3.3
+          ? 'Alto'
+          : avgDiff >= 2.6
+            ? 'Desafiador'
+            : 'Moderado';
+    const s1Count = members.filter((m) => m.box === 'S1').length;
+    const s3Count = members.filter((m) => m.box === 'S3').length;
+    return { count: members.length, totalDiff, avgDiff, threatLabel, s1Count, s3Count };
+  }, [selectedS6Ids]);
 
   function updateProgress(patch: Partial<CampaignProgress>) {
     setProgressMap((prev) => ({
@@ -443,28 +524,152 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
               )}
             </div>
 
-            {/* Starting Roster Tracker */}
-            <div className="rounded-2xl border-2 border-slate-800 bg-slate-900/80 p-5">
-              <h3 className="mb-2 text-sm font-black uppercase text-white">
-                Controle do Roster Inicial (clique para marcar removido/KO)
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {campaign.startingRoster.map((hero) => {
-                  const removed = progress.removedHeroes.includes(hero);
-                  return (
+            {/* Starting Roster Selector with Tier, Style & Team Suggestion */}
+            <div className="rounded-2xl border-2 border-sky-500/30 bg-slate-900/80 p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-black uppercase text-white">
+                    Seletor do Roster da Campanha ({pickedCampaignHeroes.size} selecionados)
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Clique no card para montar seu time da partida, ou use o botão KO para marcar removidos.
+                  </p>
+                </div>
+              </div>
+
+              {/* Suggested Team Bar */}
+              <div className="rounded-xl border border-sky-500/30 bg-sky-950/20 p-3 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-black uppercase text-sky-300">
+                    <span>Time Sugerido:</span>
+                    <select
+                      value={campaignTeamSize}
+                      onChange={(e) => setCampaignTeamSize(Number(e.target.value))}
+                      className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-xs text-white"
+                    >
+                      {[2, 3, 4].map((n) => (
+                        <option key={n} value={n}>
+                          {n}P
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex gap-2">
                     <button
-                      key={hero}
                       type="button"
-                      onClick={() => toggleRemovedHero(hero)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                      onClick={() => setCampaignTeamSeed((s) => s + 1)}
+                      className="inline-flex items-center gap-1 rounded bg-sky-500 px-2.5 py-1 text-[11px] font-black text-slate-950 hover:bg-sky-400"
+                    >
+                      <Dices className="h-3.5 w-3.5" />
+                      Sugerir Outro Time
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPickedCampaignHeroes(
+                          new Set(campaignSuggestedTeam.map((h) => h.name)),
+                        )
+                      }
+                      className="rounded border border-sky-400/40 bg-sky-950 px-2.5 py-1 text-[11px] font-bold text-sky-200 hover:bg-sky-900"
+                    >
+                      Aplicar Time
+                    </button>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {campaignSuggestedTeam.map((h) => {
+                    const hs = getHeroBggStat(h.id);
+                    return (
+                      <span
+                        key={h.id}
+                        className="rounded-lg border border-sky-400/40 bg-slate-950 px-2.5 py-1 text-xs font-bold text-white"
+                      >
+                        {h.name} (Tier {hs.tier} • {hs.build && BUILD_BADGE_META[hs.build].icon} {hs.build})
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid gap-2 sm:grid-cols-2">
+                {campaignRosterItems.map(({ name, hero, removed, mandatory }) => {
+                  const picked = pickedCampaignHeroes.has(name);
+                  const hs = getHeroBggStat(hero.id);
+                  return (
+                    <div
+                      key={name}
+                      onClick={() => {
+                        if (removed) return;
+                        setPickedCampaignHeroes((prev) => {
+                          const next = new Set(prev);
+                          if (next.has(name)) next.delete(name);
+                          else next.add(name);
+                          return next;
+                        });
+                      }}
+                      className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border-2 p-2.5 text-left transition ${
                         removed
-                          ? 'border-red-500/40 bg-red-950/40 text-red-300 line-through'
-                          : 'border-emerald-500/30 bg-emerald-950/30 text-emerald-200'
+                          ? 'border-red-500/40 bg-red-950/30 text-red-300 opacity-75'
+                          : picked
+                            ? 'border-sky-400 bg-sky-950/40 text-white shadow-md'
+                            : 'border-slate-800 bg-slate-950/60 text-slate-200 hover:border-slate-700'
                       }`}
                     >
-                      {removed && <XCircle className="h-3.5 w-3.5" />}
-                      {hero}
-                    </button>
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className={`text-xs font-bold ${removed ? 'line-through' : ''}`}>
+                            {picked ? '✓ ' : ''}
+                            {name}
+                          </span>
+                          {mandatory && (
+                            <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-black uppercase text-amber-300">
+                              Obrigatório
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-1 text-[9px] font-bold">
+                          <span className="rounded bg-slate-800 px-1.5 py-0.5 text-amber-300">
+                            Tier {hs.tier}
+                          </span>
+                          {hs.build && (
+                            <span className={`rounded px-1.5 py-0.5 ${BUILD_BADGE_META[hs.build].color}`}>
+                              {BUILD_BADGE_META[hs.build].icon} {hs.build}
+                            </span>
+                          )}
+                          {hs.hasEquipment && (
+                            <span className="rounded bg-emerald-500/20 px-1 py-0.5 text-emerald-300">
+                              🛠 Equip
+                            </span>
+                          )}
+                          {hs.tokenGiver && (
+                            <span className="rounded bg-amber-500/20 px-1 py-0.5 text-amber-300">
+                              +TK
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleRemovedHero(name);
+                        }}
+                        title={removed ? 'Restaurar ao Roster' : 'Marcar KO / Removido'}
+                        className={`shrink-0 rounded-lg border px-2 py-1 text-[10px] font-black uppercase transition ${
+                          removed
+                            ? 'border-emerald-500/40 bg-emerald-950/50 text-emerald-300 hover:bg-emerald-900'
+                            : 'border-rose-500/30 bg-rose-950/30 text-rose-300 hover:bg-rose-900'
+                        }`}
+                      >
+                        {removed ? (
+                          'Restaurar'
+                        ) : (
+                          <span className="inline-flex items-center gap-1">
+                            <XCircle className="h-3 w-3" /> KO
+                          </span>
+                        )}
+                      </button>
+                    </div>
                   );
                 })}
               </div>
@@ -596,24 +801,92 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
               ))}
             </div>
 
-            <div className="border-t border-slate-800 pt-3">
-              <p className="mb-2 text-xs font-black uppercase text-sky-400">
-                Pool de Heróis Temáticos
+            <div className="border-t border-slate-800 pt-3 space-y-3">
+              <div className="rounded-xl border border-sky-500/30 bg-sky-950/20 p-3 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-black uppercase text-sky-300">
+                    <span>Time Sugerido:</span>
+                    <select
+                      value={gauntletTeamSize}
+                      onChange={(e) => setGauntletTeamSize(Number(e.target.value))}
+                      className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-xs text-white"
+                    >
+                      {[2, 3, 4].map((n) => (
+                        <option key={n} value={n}>
+                          {n}P
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setGauntletTeamSeed((s) => s + 1)}
+                      className="inline-flex items-center gap-1 rounded bg-sky-500 px-2.5 py-1 text-[11px] font-black text-slate-950 hover:bg-sky-400"
+                    >
+                      <Dices className="h-3.5 w-3.5" />
+                      Sugerir Outro Time
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPickedGauntletHeroIds(
+                          new Set(gauntletSuggestedTeam.map((h) => h.id)),
+                        )
+                      }
+                      className="rounded border border-sky-400/40 bg-sky-950 px-2.5 py-1 text-[11px] font-bold text-sky-200 hover:bg-sky-900"
+                    >
+                      Aplicar Time
+                    </button>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {gauntletSuggestedTeam.map((h) => {
+                    const hs = getHeroBggStat(h.id);
+                    return (
+                      <span
+                        key={h.id}
+                        className="rounded-lg border border-sky-400/40 bg-slate-950 px-2.5 py-1 text-xs font-bold text-white"
+                      >
+                        {h.name} (Tier {hs.tier} • {hs.build && BUILD_BADGE_META[hs.build].icon} {hs.build})
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <p className="text-xs font-black uppercase text-sky-400">
+                Pool de Heróis Temáticos ({pickedGauntletHeroIds.size} selecionados)
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {gauntletSetup.heroes.map(({ hero, reasons }) => {
                   const hs = getHeroBggStat(hero.id);
+                  const picked = pickedGauntletHeroIds.has(hero.id);
                   return (
-                    <span
+                    <button
                       key={hero.id}
+                      type="button"
+                      onClick={() =>
+                        setPickedGauntletHeroIds((prev) => {
+                          const next = new Set(prev);
+                          if (next.has(hero.id)) next.delete(hero.id);
+                          else next.add(hero.id);
+                          return next;
+                        })
+                      }
                       title={reasons[0]}
-                      className="rounded-lg border border-sky-500/30 bg-sky-950/30 px-2.5 py-1 text-xs font-semibold text-sky-200"
+                      className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                        picked
+                          ? 'border-sky-400 bg-sky-600 text-white'
+                          : 'border-sky-500/30 bg-sky-950/30 text-sky-200 hover:border-sky-400'
+                      }`}
                     >
-                      {hero.name}
+                      {picked ? '✓ ' : ''}
+                      {hero.name} • Tier {hs.tier}
                       {hs.build ? ` • ${BUILD_BADGE_META[hs.build].icon} ${hs.build}` : ''}
                       {hs.tokenGiver ? ' (+TK)' : ''}
                       {hs.hasEquipment ? ' 🛠' : ''}
-                    </span>
+                    </button>
                   );
                 })}
               </div>
@@ -666,10 +939,32 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
                 </div>
               </div>
 
+              {/* Combined & Individual Sinister Six Difficulty Banner */}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-950/30 px-4 py-3 text-xs">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="font-black uppercase text-amber-300">
+                    🎯 Dificuldade Combinada ({sinisterSixSummary.count}/6):
+                  </span>
+                  <span className="rounded bg-slate-950 px-2 py-0.5 font-bold text-white">
+                    Soma: {sinisterSixSummary.totalDiff}/{sinisterSixSummary.count * 5} ★
+                  </span>
+                  <span className="rounded bg-slate-950 px-2 py-0.5 font-bold text-amber-300">
+                    Média: {sinisterSixSummary.avgDiff.toFixed(1)} ★
+                  </span>
+                  <span className="rounded bg-red-600/30 px-2 py-0.5 font-black uppercase text-red-200">
+                    Nível: {sinisterSixSummary.threatLabel}
+                  </span>
+                </div>
+                <span className="text-[11px] text-slate-300">
+                  S1: {sinisterSixSummary.s1Count} • S3: {sinisterSixSummary.s3Count}
+                </span>
+              </div>
+
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {SINISTER_SIX_MEMBERS.map((member) => {
                   const chosen = selectedS6Ids.includes(member.id);
                   const vs = getVillainBggStat(member.id);
+                  const diff = vs?.difficulty ?? 3;
                   return (
                     <button
                       key={member.id}
@@ -689,21 +984,20 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
                           : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700'
                       }`}
                     >
-                      <div className="flex items-center justify-between font-bold">
+                      <div className="flex items-center justify-between gap-2 font-bold">
                         <span>
                           {chosen ? '✓ ' : ''}
                           {member.name} ({member.box})
                         </span>
-                        <span className="text-[10px] text-amber-300">
-                          {member.health}
+                        <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-black text-amber-300">
+                          Diff: {'★'.repeat(diff)}{'☆'.repeat(5 - diff)} ({diff}/5)
                         </span>
                       </div>
                       <p className="mt-1 text-[11px] text-slate-300">
                         <ActionText text={`[BAM!] ${member.bam}`} />
                       </p>
                       <p className="mt-1 text-[10px] text-sky-300">
-                        Weak Spot: <ActionText text={member.weakSpot} />
-                        {vs ? ` • Diff ${'★'.repeat(vs.difficulty)}` : ''}
+                        Weak Spot: <ActionText text={member.weakSpot} /> • HP: {member.health}
                       </p>
                     </button>
                   );
