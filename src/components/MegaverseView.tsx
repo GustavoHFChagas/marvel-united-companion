@@ -12,6 +12,13 @@ import {
   Trophy,
   ChevronDown,
   ChevronUp,
+  Swords,
+  KeyRound,
+  Users,
+  Heart,
+  Skull,
+  Clock,
+  Sparkles,
 } from 'lucide-react';
 import {
   DEFAULT_MEGAVERSE_SAVE,
@@ -31,6 +38,8 @@ interface MegaverseViewProps {
   ownedExpansionIds: Set<string>;
 }
 
+type MegaverseTab = 'play' | 'spend' | 'heroes' | 'score';
+
 const STORAGE_KEY = 'mu-helper-megaverse-save-v1';
 
 function loadSave(): MegaverseSave {
@@ -45,14 +54,30 @@ function loadSave(): MegaverseSave {
   return DEFAULT_MEGAVERSE_SAVE;
 }
 
+function formatHeroKey(key: string): string {
+  return key
+    .split('_')
+    .map((w) => w.charAt(0) + w.slice(1).toLowerCase())
+    .join(' ');
+}
+
 export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
   const [save, setSave] = useState<MegaverseSave>(loadSave);
+  const [mvTab, setMvTab] = useState<MegaverseTab>('play');
   const [selectedSectionId, setSelectedSectionId] = useState('JOURNEY');
   const [selectedNode, setSelectedNode] =
     useState<MegaverseVillainNode | null>(
       () =>
         MEGAVERSE_SECTIONS.find((s) => s.id === 'JOURNEY')?.villains[0] ?? null,
     );
+  const [battleHeroKeys, setBattleHeroKeys] = useState<string[]>([]);
+  const [heroFilter, setHeroFilter] = useState<
+    'all' | 'ready' | 'cooldown' | 'dead'
+  >('all');
+  const [newHeroName, setNewHeroName] = useState('');
+  const [newHeroArea, setNewHeroArea] = useState<'AVX' | 'MULTIVERSE'>(
+    'MULTIVERSE',
+  );
   const [showMiniMap, setShowMiniMap] = useState(true);
   const [showImportModal, setShowImportModal] = useState(false);
   const [importText, setImportText] = useState('');
@@ -71,20 +96,40 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
     MEGAVERSE_SECTIONS.find((s) => s.id === selectedSectionId) ??
     MEGAVERSE_SECTIONS[0];
 
+  const isAvxSection =
+    activeSection.id === 'XMEN_CENTER' ||
+    activeSection.id === 'AVENGERS_CENTER';
+  const requiredArea = isAvxSection ? 'AVX' : 'MULTIVERSE';
+
   const completedSet = useMemo(
     () => new Set(save.completedBtns),
     [save.completedBtns],
   );
 
-  const totalStarsEarned = useMemo(() => {
-    let total = 0;
+  const defeatedVillainsList = useMemo(() => {
+    const list: Array<{
+      sectionName: string;
+      node: MegaverseVillainNode;
+    }> = [];
     for (const sec of MEGAVERSE_SECTIONS) {
       for (const v of sec.villains) {
-        if (completedSet.has(v.id)) total += v.stars;
+        if (completedSet.has(v.id)) {
+          list.push({ sectionName: sec.name, node: v });
+        }
       }
     }
-    return total;
+    return list;
   }, [completedSet]);
+
+  const totalStarsEarned = useMemo(
+    () => defeatedVillainsList.reduce((acc, item) => acc + item.node.stars, 0),
+    [defeatedVillainsList],
+  );
+
+  const totalVillainNodes = useMemo(
+    () => MEGAVERSE_SECTIONS.reduce((acc, s) => acc + s.villains.length, 0),
+    [],
+  );
 
   const matchedVillain = useMemo(() => {
     if (!selectedNode) return null;
@@ -115,10 +160,73 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
     });
   }, [matchedVillain, ownedExpansionIds]);
 
+  const heroEntries = useMemo(
+    () => Object.entries(save.heroes),
+    [save.heroes],
+  );
+
+  const eligibleBattleHeroes = useMemo(() => {
+    return heroEntries.filter(([, h]) => {
+      if (h.dead) return false;
+      if (h.crossover) return true;
+      return h.area === requiredArea || h.area === 'BOTH';
+    });
+  }, [heroEntries, requiredArea]);
+
   function selectSection(id: string) {
     setSelectedSectionId(id);
     const sec = MEGAVERSE_SECTIONS.find((s) => s.id === id);
     setSelectedNode(sec?.villains[0] ?? null);
+    setBattleHeroKeys([]);
+  }
+
+  function toggleBattleHero(key: string) {
+    setBattleHeroKeys((prev) =>
+      prev.includes(key)
+        ? prev.filter((k) => k !== key)
+        : prev.length < 4
+          ? [...prev, key]
+          : prev,
+    );
+  }
+
+  function recordBattleVictory() {
+    if (!selectedNode) return;
+    setSave((prev) => {
+      const nextHeroes = { ...prev.heroes };
+      // Decrement cooldown on resting heroes, then apply cooldown=2 to battle heroes
+      for (const [k, h] of Object.entries(nextHeroes)) {
+        if (battleHeroKeys.includes(k)) {
+          nextHeroes[k] = { ...h, cooldown: 2 };
+        } else if (h.cooldown > 0) {
+          nextHeroes[k] = { ...h, cooldown: Math.max(0, h.cooldown - 1) };
+        }
+      }
+      const nextCompleted = prev.completedBtns.includes(selectedNode.id)
+        ? prev.completedBtns
+        : [...prev.completedBtns, selectedNode.id];
+
+      return {
+        ...prev,
+        heroes: nextHeroes,
+        completedBtns: nextCompleted,
+      };
+    });
+    setBattleHeroKeys([]);
+  }
+
+  function recordBattleDefeat() {
+    if (battleHeroKeys.length === 0) return;
+    setSave((prev) => {
+      const nextHeroes = { ...prev.heroes };
+      for (const k of battleHeroKeys) {
+        if (nextHeroes[k]) {
+          nextHeroes[k] = { ...nextHeroes[k], dead: true, cooldown: 0 };
+        }
+      }
+      return { ...prev, heroes: nextHeroes };
+    });
+    setBattleHeroKeys([]);
   }
 
   function toggleNodeCompleted(nodeId: string) {
@@ -139,6 +247,19 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
       tags: {
         ...prev.tags,
         [tag]: Math.max(0, (prev.tags[tag] ?? 0) + delta),
+      },
+    }));
+  }
+
+  function adjustActionToken(
+    token: 'MOVE' | 'FIGHT' | 'HEROIC' | 'WILD',
+    delta: number,
+  ) {
+    setSave((prev) => ({
+      ...prev,
+      actionTokens: {
+        ...prev.actionTokens,
+        [token]: Math.max(0, (prev.actionTokens[token] ?? 0) + delta),
       },
     }));
   }
@@ -175,6 +296,72 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
         [key]: Math.max(0, (prev.specialRewards[key] ?? 0) + delta),
       },
     }));
+  }
+
+  function unlockNewHero() {
+    const clean = newHeroName.trim();
+    if (!clean) return;
+    const key = clean.toUpperCase().replace(/[^A-Z0-9]+/g, '_');
+    setSave((prev) => ({
+      ...prev,
+      heroes: {
+        ...prev.heroes,
+        [key]: prev.heroes[key] ?? {
+          dead: false,
+          crossover: false,
+          cooldown: 0,
+          area: newHeroArea,
+        },
+      },
+    }));
+    setNewHeroName('');
+  }
+
+  function toggleHeroDead(key: string) {
+    setSave((prev) => {
+      const h = prev.heroes[key];
+      if (!h) return prev;
+      return {
+        ...prev,
+        heroes: {
+          ...prev.heroes,
+          [key]: { ...h, dead: !h.dead, cooldown: 0 },
+        },
+      };
+    });
+  }
+
+  function setHeroCooldown(key: string, value: number) {
+    setSave((prev) => {
+      const h = prev.heroes[key];
+      if (!h) return prev;
+      return {
+        ...prev,
+        heroes: {
+          ...prev.heroes,
+          [key]: { ...h, cooldown: Math.max(0, Math.min(2, value)) },
+        },
+      };
+    });
+  }
+
+  function spendPortalOnHero(key: string) {
+    setSave((prev) => {
+      const portals = prev.specialRewards.PORTAL ?? 0;
+      const h = prev.heroes[key];
+      if (!h || h.crossover || portals <= 0) return prev;
+      return {
+        ...prev,
+        specialRewards: {
+          ...prev.specialRewards,
+          PORTAL: portals - 1,
+        },
+        heroes: {
+          ...prev.heroes,
+          [key]: { ...h, crossover: true },
+        },
+      };
+    });
   }
 
   function handleImportSave() {
@@ -215,97 +402,126 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
     'STAR',
   ];
 
+  const filteredHeroes = heroEntries.filter(([, h]) => {
+    if (heroFilter === 'ready') return !h.dead && h.cooldown === 0;
+    if (heroFilter === 'cooldown') return !h.dead && h.cooldown > 0;
+    if (heroFilter === 'dead') return h.dead;
+    return true;
+  });
+
+  const deadCount = heroEntries.filter(([, h]) => h.dead).length;
+  const exhaustedCount = heroEntries.filter(
+    ([, h]) => !h.dead && h.cooldown > 0,
+  ).length;
+
   return (
     <div className="space-y-5">
-      {/* Top Bar: Stats + Railway Save Import/Export */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-indigo-500/50 bg-gradient-to-r from-indigo-950/70 via-slate-900 to-purple-950/60 p-4 shadow-xl">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500 text-slate-950 shadow">
-            <Trophy className="h-5 w-5" />
+      {/* Top Bar: Stats + Sub-navigation + Import/Export */}
+      <div className="rounded-2xl border-2 border-indigo-500/50 bg-gradient-to-r from-indigo-950/70 via-slate-900 to-purple-950/60 p-4 shadow-xl space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500 text-slate-950 shadow">
+              <Trophy className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-lg font-black uppercase text-white">
+                Megaverse v2.1 — Companion Tracker
+              </h2>
+              <p className="text-xs text-slate-300">
+                <strong className="text-amber-300">{totalStarsEarned} 🏆</strong>{' '}
+                • {defeatedVillainsList.length}/{totalVillainNodes} vilões •{' '}
+                Portais:{' '}
+                <strong className="text-orange-300">
+                  🌀 {save.specialRewards.PORTAL ?? 0}
+                </strong>{' '}
+                • Heróis: {heroEntries.length - deadCount} ativos (
+                {exhaustedCount} exaustos, {deadCount} mortos)
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-lg font-black uppercase text-white">
-              Megaverse — Mapa &amp; Tracker
-            </h2>
-            <p className="text-xs text-slate-300">
-              <strong className="text-amber-300">{totalStarsEarned} ★</strong> •{' '}
-              {save.completedBtns.length} batalhas vencidas • Portais:{' '}
-              <strong className="text-orange-300">
-                🌀 {save.specialRewards.PORTAL ?? 0}
-              </strong>
-            </p>
-          </div>
-        </div>
 
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setShowMiniMap((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-400/40 bg-indigo-950/50 px-3 py-1.5 text-xs font-bold text-indigo-200 hover:bg-indigo-900/60"
-          >
-            <MapIcon className="h-3.5 w-3.5" />
-            {showMiniMap ? 'Ocultar Mapinha' : 'Mostrar Mapinha'}
-            {showMiniMap ? (
-              <ChevronUp className="h-3.5 w-3.5" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setImportText(JSON.stringify(save, null, 2));
-              setShowImportModal(true);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-950/40 px-3 py-1.5 text-xs font-bold text-sky-200 hover:bg-sky-900/50"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            Importar Save
-          </button>
-          <button
-            type="button"
-            onClick={handleExportSave}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-3 py-1.5 text-xs font-bold text-emerald-200 hover:bg-emerald-900/50"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Exportar JSON
-          </button>
-          <button
-            type="button"
-            onClick={() => setSave(DEFAULT_MEGAVERSE_SAVE)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset
-          </button>
-        </div>
-      </div>
-
-      {/* Megaverse Tags Inventory Bar (clickable +1 / right-click or -1) */}
-      <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/80 p-3">
-        <span className="mr-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
-          Ícones/Tags:
-        </span>
-        {displayedTags.map((tag) => {
-          const meta = MEGAVERSE_TAG_META[tag];
-          const count = save.tags[tag] ?? 0;
-          return (
+          <div className="flex flex-wrap gap-2">
             <button
-              key={tag}
               type="button"
-              onClick={() => adjustTag(tag, 1)}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                adjustTag(tag, -1);
+              onClick={() => {
+                setImportText(JSON.stringify(save, null, 2));
+                setShowImportModal(true);
               }}
-              title={`${meta.label}: clique para +1, botão direito para -1`}
-              className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-bold transition hover:brightness-125 ${meta.color}`}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-950/40 px-3 py-1.5 text-xs font-bold text-sky-200 hover:bg-sky-900/50"
             >
-              <span>{meta.icon}</span>
-              <span>{count}</span>
+              <Upload className="h-3.5 w-3.5" />
+              Importar Save
             </button>
-          );
-        })}
+            <button
+              type="button"
+              onClick={handleExportSave}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-3 py-1.5 text-xs font-bold text-emerald-200 hover:bg-emerald-900/50"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Exportar JSON
+            </button>
+            <button
+              type="button"
+              onClick={() => setSave(DEFAULT_MEGAVERSE_SAVE)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset
+            </button>
+          </div>
+        </div>
+
+        {/* 4 Dedicated Megaverse Tabs */}
+        <div className="flex flex-wrap gap-2 border-t border-slate-800/80 pt-3">
+          <button
+            type="button"
+            onClick={() => setMvTab('play')}
+            className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3.5 py-2 text-xs font-black uppercase transition ${
+              mvTab === 'play'
+                ? 'border-amber-400 bg-amber-500 text-slate-950'
+                : 'border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700'
+            }`}
+          >
+            <Swords className="h-4 w-4" />
+            Jogar (Mapa &amp; Batalha)
+          </button>
+          <button
+            type="button"
+            onClick={() => setMvTab('spend')}
+            className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3.5 py-2 text-xs font-black uppercase transition ${
+              mvTab === 'spend'
+                ? 'border-amber-400 bg-amber-500 text-slate-950'
+                : 'border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700'
+            }`}
+          >
+            <KeyRound className="h-4 w-4" />
+            Gastar &amp; Unlock
+          </button>
+          <button
+            type="button"
+            onClick={() => setMvTab('heroes')}
+            className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3.5 py-2 text-xs font-black uppercase transition ${
+              mvTab === 'heroes'
+                ? 'border-amber-400 bg-amber-500 text-slate-950'
+                : 'border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700'
+            }`}
+          >
+            <Users className="h-4 w-4" />
+            Heróis (Cansaço &amp; Mortos)
+          </button>
+          <button
+            type="button"
+            onClick={() => setMvTab('score')}
+            className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3.5 py-2 text-xs font-black uppercase transition ${
+              mvTab === 'score'
+                ? 'border-amber-400 bg-amber-500 text-slate-950'
+                : 'border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700'
+            }`}
+          >
+            <Trophy className="h-4 w-4" />
+            Pontos &amp; Derrotados ({defeatedVillainsList.length})
+          </button>
+        </div>
       </div>
 
       {showImportModal && (
@@ -341,255 +557,372 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
         </div>
       )}
 
-      {/* Visual 2D Megaverse Mini-Map */}
-      {showMiniMap && (
-        <div className="rounded-2xl border-2 border-indigo-500/40 bg-gradient-to-br from-indigo-950/50 via-slate-950 to-purple-950/40 p-4 shadow-xl">
-          <div className="mb-2 flex items-center justify-between text-xs">
-            <span className="font-black uppercase tracking-wider text-indigo-300">
-              Mapinha do Multiverso (clique em uma região)
+      {/* TAB 1: JOGAR (Mapinha + Seção + Batalha + Setup Temático) */}
+      {mvTab === 'play' && (
+        <div className="space-y-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-400">
+              Região ativa: <strong className="text-white">{activeSection.name}</strong> (
+              {isAvxSection ? 'Mapa Av/X' : 'Mapa Multiverse / Star Gate'})
             </span>
-            <span className="text-slate-400">
-              🌀 Portais ligam as regiões periféricas ao centro
-            </span>
+            <button
+              type="button"
+              onClick={() => setShowMiniMap((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-400/40 bg-indigo-950/50 px-3 py-1.5 text-xs font-bold text-indigo-200 hover:bg-indigo-900/60"
+            >
+              <MapIcon className="h-3.5 w-3.5" />
+              {showMiniMap ? 'Ocultar Mapinha' : 'Mostrar Mapinha'}
+              {showMiniMap ? (
+                <ChevronUp className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" />
+              )}
+            </button>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-            {MEGAVERSE_SECTIONS.map((sec) => {
-              const doneCount = sec.villains.filter((v) =>
-                completedSet.has(v.id),
-              ).length;
-              const isSelected = sec.id === activeSection.id;
-              const isCenter =
-                sec.id === 'XMEN_CENTER' || sec.id === 'AVENGERS_CENTER';
-              const spanClass =
-                sec.gridPos.colSpan === 3 ? 'sm:col-span-3' : '';
 
-              return (
-                <button
-                  key={sec.id}
-                  type="button"
-                  onClick={() => selectSection(sec.id)}
-                  style={{
-                    gridColumnStart: undefined,
-                  }}
-                  className={`relative flex flex-col justify-between rounded-xl border-2 p-2.5 text-left transition ${spanClass} ${
-                    isSelected
-                      ? 'border-amber-400 bg-amber-500/20 shadow-lg shadow-amber-500/10'
-                      : isCenter
-                        ? 'border-sky-500/40 bg-sky-950/40 hover:border-sky-400'
-                        : 'border-indigo-500/30 bg-indigo-950/30 hover:border-indigo-400'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="truncate text-xs font-black uppercase text-white">
-                      {sec.name}
-                    </span>
-                    {sec.hasPortal && (
-                      <span
-                        title="Portal"
-                        className="shrink-0 text-xs"
-                      >
-                        🌀
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-1.5 flex items-center justify-between text-[10px]">
-                    <span className="truncate text-slate-400">
-                      {sec.villains.length} chefes
-                    </span>
-                    <span
-                      className={`rounded px-1.5 py-0.5 font-bold ${
-                        doneCount === sec.villains.length
-                          ? 'bg-emerald-500/30 text-emerald-300'
-                          : 'bg-slate-900/80 text-amber-300'
+          {showMiniMap && (
+            <div className="rounded-2xl border-2 border-indigo-500/40 bg-gradient-to-br from-indigo-950/50 via-slate-950 to-purple-950/40 p-4 shadow-xl">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                {MEGAVERSE_SECTIONS.map((sec) => {
+                  const doneCount = sec.villains.filter((v) =>
+                    completedSet.has(v.id),
+                  ).length;
+                  const isSelected = sec.id === activeSection.id;
+                  const isCenter =
+                    sec.id === 'XMEN_CENTER' || sec.id === 'AVENGERS_CENTER';
+                  const spanClass =
+                    sec.gridPos.colSpan === 3 ? 'sm:col-span-3' : '';
+
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      onClick={() => selectSection(sec.id)}
+                      className={`relative flex flex-col justify-between rounded-xl border-2 p-2.5 text-left transition ${spanClass} ${
+                        isSelected
+                          ? 'border-amber-400 bg-amber-500/20 shadow-lg'
+                          : isCenter
+                            ? 'border-sky-500/40 bg-sky-950/40 hover:border-sky-400'
+                            : 'border-indigo-500/30 bg-indigo-950/30 hover:border-indigo-400'
                       }`}
                     >
-                      {doneCount}/{sec.villains.length}
-                    </span>
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="truncate text-xs font-black uppercase text-white">
+                          {sec.name}
+                        </span>
+                        {sec.hasPortal && <span className="text-xs">🌀</span>}
+                      </div>
+                      <div className="mt-1.5 flex items-center justify-between text-[10px]">
+                        <span className="truncate text-slate-400">
+                          {sec.villains.length} chefes
+                        </span>
+                        <span
+                          className={`rounded px-1.5 py-0.5 font-bold ${
+                            doneCount === sec.villains.length
+                              ? 'bg-emerald-500/30 text-emerald-300'
+                              : 'bg-slate-900/80 text-amber-300'
+                          }`}
+                        >
+                          {doneCount}/{sec.villains.length}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <div className="grid gap-6 lg:grid-cols-12">
+            {/* Left: Villain Nodes in Active Section */}
+            <div className="space-y-4 lg:col-span-7">
+              <div
+                className={`rounded-2xl border-2 bg-gradient-to-r p-4 shadow-lg ${activeSection.themeColor}`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-xl font-black uppercase text-white">
+                      {activeSection.name}
+                    </h3>
+                    <p className="text-xs text-slate-300">
+                      {activeSection.subtitle}
+                    </p>
                   </div>
-                </button>
-              );
-            })}
+                  <div className="flex flex-wrap gap-1">
+                    {activeSection.connectedTo.map((targetId) => (
+                      <button
+                        key={targetId}
+                        type="button"
+                        onClick={() => selectSection(targetId)}
+                        className="rounded-lg border border-amber-400/30 bg-slate-950/70 px-2 py-1 text-[10px] font-bold text-amber-300 hover:bg-slate-900"
+                      >
+                        🌀 {targetId}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                {activeSection.villains.map((node) => {
+                  const done = completedSet.has(node.id);
+                  const isSelected = selectedNode?.id === node.id;
+                  const imgUrl = node.villainId
+                    ? getCharacterImage(node.villainId)
+                    : null;
+
+                  return (
+                    <div
+                      key={node.id}
+                      onClick={() => setSelectedNode(node)}
+                      className={`cursor-pointer rounded-xl border-2 p-3 transition ${
+                        isSelected
+                          ? 'border-amber-400 bg-slate-900 shadow-lg'
+                          : done
+                            ? 'border-emerald-500/60 bg-emerald-950/20'
+                            : 'border-red-600/50 bg-slate-950/80 hover:border-red-400'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3">
+                        {imgUrl ? (
+                          <img
+                            src={imgUrl}
+                            alt={node.name}
+                            className="h-12 w-12 shrink-0 rounded-lg border-2 border-red-500 object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border-2 border-red-500 bg-red-950 text-xs font-black text-white">
+                            {node.name.slice(0, 2).toUpperCase()}
+                          </div>
+                        )}
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-1">
+                            <h4 className="truncate font-bold text-white">
+                              {node.name}
+                            </h4>
+                            <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-black text-amber-300">
+                              <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                              {node.stars}
+                            </span>
+                          </div>
+
+                          {node.challenge && (
+                            <div className="mt-1 inline-flex items-center gap-1 rounded bg-red-500/20 px-1.5 py-0.5 text-[10px] font-bold text-red-300">
+                              <AlertTriangle className="h-3 w-3" />
+                              {node.challenge}
+                            </div>
+                          )}
+
+                          {node.rewards && node.rewards.length > 0 && (
+                            <div className="mt-1.5 flex flex-wrap gap-1">
+                              {node.rewards.map((r, i) => (
+                                <span
+                                  key={`${r}-${i}`}
+                                  title={MEGAVERSE_TAG_META[r].label}
+                                  className={`rounded border px-1 py-0.5 text-[10px] ${MEGAVERSE_TAG_META[r].color}`}
+                                >
+                                  {MEGAVERSE_TAG_META[r].icon}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Right: Battle Logger + Thematic Setup */}
+            <div className="space-y-4 lg:col-span-5">
+              {selectedNode && (
+                <div className="rounded-2xl border-2 border-red-500/40 bg-slate-900/90 p-4 shadow-xl space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-black uppercase text-white">
+                      Batalha: {selectedNode.name} ({selectedNode.stars} 🏆)
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={() => toggleNodeCompleted(selectedNode.id)}
+                      className={`rounded-lg px-2 py-1 text-[10px] font-bold ${
+                        completedSet.has(selectedNode.id)
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-slate-800 text-slate-300'
+                      }`}
+                    >
+                      {completedSet.has(selectedNode.id) ? 'Vencido ✓' : 'Pendente'}
+                    </button>
+                  </div>
+
+                  <div>
+                    <p className="mb-1.5 text-[11px] font-bold text-slate-300">
+                      Selecione os Heróis da Batalha ({battleHeroKeys.length}/4) —
+                      Regra v2.1: Vitória aplica <strong>2 rodadas</strong> de
+                      cansaço; Derrota elimina os Heróis!
+                    </p>
+                    <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
+                      {eligibleBattleHeroes.map(([key, h]) => {
+                        const picked = battleHeroKeys.includes(key);
+                        const exhausted = h.cooldown > 0;
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => toggleBattleHero(key)}
+                            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
+                              picked
+                                ? 'border-sky-400 bg-sky-600 text-white'
+                                : exhausted
+                                  ? 'border-amber-500/40 bg-amber-950/30 text-amber-300'
+                                  : 'border-slate-700 bg-slate-950 text-slate-200 hover:border-slate-600'
+                            }`}
+                          >
+                            {formatHeroKey(key)}
+                            {exhausted && (
+                              <span className="text-[10px]">
+                                (⏳{h.cooldown})
+                              </span>
+                            )}
+                            {h.crossover && <span className="text-[10px]">🌀</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={recordBattleVictory}
+                      className="flex-1 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-black uppercase text-white hover:bg-emerald-500"
+                    >
+                      🏆 Registrar Vitória
+                    </button>
+                    <button
+                      type="button"
+                      onClick={recordBattleDefeat}
+                      disabled={battleHeroKeys.length === 0}
+                      className="flex-1 rounded-lg bg-rose-700 px-3 py-2 text-xs font-black uppercase text-white hover:bg-rose-600 disabled:opacity-40"
+                    >
+                      💀 Registrar Derrota
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {selectedNode && matchedVillain && (
+                <div className="rounded-2xl border-2 border-amber-500/40 bg-slate-900/90 p-4 shadow-xl space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4 text-amber-400" />
+                      <h4 className="text-sm font-black uppercase text-white">
+                        6 Locais &amp; Pool Temático
+                      </h4>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setRollSeed((s) => s + 1)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-black text-slate-950 hover:bg-amber-400"
+                    >
+                      <Dices className="h-3.5 w-3.5" />
+                      Re-rolar
+                    </button>
+                  </div>
+                  <div className="grid gap-1.5 sm:grid-cols-2">
+                    {nodeLocations.map(({ location }) => (
+                      <div
+                        key={location.id}
+                        className="rounded-lg border border-slate-800 bg-slate-950/70 px-2.5 py-1.5 text-xs font-semibold text-slate-200"
+                      >
+                        {location.name}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 border-t border-slate-800 pt-2">
+                    {nodeHeroes.map(({ hero }) => (
+                      <span
+                        key={hero.id}
+                        className="rounded-lg border border-sky-500/30 bg-sky-950/30 px-2 py-0.5 text-[11px] font-semibold text-sky-200"
+                      >
+                        {hero.name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}
 
-      {/* Active Section Visual Board + Thematic Helper */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Visual Board of the Section */}
-        <div className="space-y-4 lg:col-span-7">
-          <div
-            className={`rounded-2xl border-2 bg-gradient-to-r p-4 shadow-lg ${activeSection.themeColor}`}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-xl font-black uppercase text-white">
-                  {activeSection.name}
-                </h3>
-                <p className="text-xs text-slate-300">
-                  {activeSection.subtitle} • Conexões:{' '}
-                  {activeSection.connectedTo.join(', ')}
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-1">
-                {activeSection.connectedTo.map((targetId) => (
-                  <button
-                    key={targetId}
-                    type="button"
-                    onClick={() => selectSection(targetId)}
-                    className="rounded-lg border border-amber-400/30 bg-slate-950/70 px-2 py-1 text-[10px] font-bold text-amber-300 hover:bg-slate-900"
-                  >
-                    🌀 Ir para {targetId}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Connected Villain Nodes */}
-          <div className="grid gap-3 sm:grid-cols-2">
-            {activeSection.villains.map((node) => {
-              const done = completedSet.has(node.id);
-              const isSelected = selectedNode?.id === node.id;
-              const imgUrl = node.villainId
-                ? getCharacterImage(node.villainId)
-                : null;
-
-              return (
-                <div
-                  key={node.id}
-                  onClick={() => setSelectedNode(node)}
-                  className={`relative cursor-pointer rounded-xl border-2 p-3 transition ${
-                    isSelected
-                      ? 'border-amber-400 bg-slate-900 shadow-lg'
-                      : done
-                        ? 'border-emerald-500/60 bg-emerald-950/20'
-                        : 'border-red-600/50 bg-slate-950/80 hover:border-red-400'
-                  }`}
-                >
-                  <div className="flex items-start gap-3">
-                    {imgUrl ? (
-                      <img
-                        src={imgUrl}
-                        alt={node.name}
-                        className="h-12 w-12 shrink-0 rounded-lg border-2 border-red-500 object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border-2 border-red-500 bg-red-950 text-xs font-black text-white">
-                        {node.name.slice(0, 2).toUpperCase()}
-                      </div>
-                    )}
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-1">
-                        <h4 className="truncate font-bold text-white">
-                          {node.name}
-                        </h4>
-                        <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-black text-amber-300">
-                          <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                          {node.stars}
-                        </span>
-                      </div>
-
-                      {node.challenge && (
-                        <div className="mt-1 inline-flex items-center gap-1 rounded bg-red-500/20 px-1.5 py-0.5 text-[10px] font-bold text-red-300">
-                          <AlertTriangle className="h-3 w-3" />
-                          {node.challenge}
-                        </div>
-                      )}
-
-                      {node.rewards && node.rewards.length > 0 && (
-                        <div className="mt-1.5 flex flex-wrap gap-1">
-                          {node.rewards.map((r, i) => (
-                            <span
-                              key={`${r}-${i}`}
-                              title={MEGAVERSE_TAG_META[r].label}
-                              className={`rounded border px-1 py-0.5 text-[10px] ${MEGAVERSE_TAG_META[r].color}`}
-                            >
-                              {MEGAVERSE_TAG_META[r].icon}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="mt-2.5 flex justify-end border-t border-slate-800/80 pt-2">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleNodeCompleted(node.id);
-                      }}
-                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                        done
-                          ? 'bg-emerald-600 text-white'
-                          : 'border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
-                      }`}
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      {done ? 'Vencido' : 'Marcar Vitória'}
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Unlocks in this Section (Clickable) */}
-          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
-            <h4 className="text-xs font-black uppercase text-slate-400">
-              Desbloqueios nesta Seção (clique para marcar desbloqueado)
-            </h4>
-            <div className="flex flex-wrap gap-1.5">
-              {activeSection.unlocks.map((u) => {
-                const unlocked = save.misc.includes(u);
+      {/* TAB 2: GASTAR & UNLOCK */}
+      {mvTab === 'spend' && (
+        <div className="space-y-5">
+          {/* Tags */}
+          <div className="rounded-2xl border-2 border-slate-800 bg-slate-900/80 p-4 space-y-3">
+            <h3 className="text-sm font-black uppercase text-white">
+              Itens / Tags (clique +1, botão direito -1)
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {displayedTags.map((tag) => {
+                const meta = MEGAVERSE_TAG_META[tag];
+                const count = save.tags[tag] ?? 0;
                 return (
                   <button
-                    key={u}
+                    key={tag}
                     type="button"
-                    onClick={() => toggleUnlockItem(u)}
-                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
-                      unlocked
-                        ? 'border-emerald-500/60 bg-emerald-950/40 text-emerald-200'
-                        : 'border-slate-700 bg-slate-950/80 text-slate-300 hover:border-slate-600'
-                    }`}
+                    onClick={() => adjustTag(tag, 1)}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      adjustTag(tag, -1);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold ${meta.color}`}
                   >
-                    {unlocked && <CheckCircle2 className="h-3 w-3 text-emerald-400" />}
-                    {u}
+                    <span>{meta.icon}</span>
+                    <span>{meta.label}:</span>
+                    <span>{count}</span>
                   </button>
                 );
               })}
             </div>
+          </div>
 
-            <div className="border-t border-slate-800 pt-3">
-              <p className="mb-2 text-[11px] font-black uppercase text-purple-300">
-                Joias do Infinito &amp; Recompensas Especiais
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {['POWER', 'SPACE', 'TIME', 'SOUL', 'REALITY', 'MIND'].map(
-                  (stone) => {
-                    const active = save.infinityStones.includes(stone);
-                    return (
-                      <button
-                        key={stone}
-                        type="button"
-                        onClick={() => toggleInfinityStone(stone)}
-                        className={`rounded-lg border px-2 py-1 text-[10px] font-black uppercase transition ${
-                          active
-                            ? 'border-purple-400 bg-purple-600 text-white'
-                            : 'border-slate-700 bg-slate-950 text-slate-400 hover:border-slate-600'
-                        }`}
-                      >
-                        💎 {stone}
-                      </button>
-                    );
-                  },
-                )}
+          {/* Bonus Action Tokens & Special Rewards & Infinity Stones */}
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="rounded-2xl border-2 border-slate-800 bg-slate-900/80 p-4 space-y-3">
+              <h3 className="text-sm font-black uppercase text-white">
+                Bonus Action Tokens (máx. 2 por batalha)
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {(['MOVE', 'FIGHT', 'HEROIC', 'WILD'] as const).map((tk) => (
+                  <button
+                    key={tk}
+                    type="button"
+                    onClick={() => adjustActionToken(tk, 1)}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      adjustActionToken(tk, -1);
+                    }}
+                    className="rounded-xl border border-emerald-500/30 bg-emerald-950/30 px-3 py-1.5 text-xs font-bold text-emerald-200"
+                  >
+                    {tk}: {save.actionTokens[tk] ?? 0}
+                  </button>
+                ))}
+              </div>
+
+              <h3 className="pt-2 text-sm font-black uppercase text-white">
+                Recompensas Especiais &amp; Portais
+              </h3>
+              <div className="flex flex-wrap gap-2">
                 {[
                   { key: 'PORTAL', label: '🌀 Portal' },
                   { key: 'DANGER_ROOM', label: '🏋️ Danger Room' },
                   { key: 'CAMP_HAMMOND', label: '🎖️ Camp Hammond' },
-                  { key: 'MKRAAN_CRYSTAL', label: "🔮 M'Kraan" },
+                  { key: 'MKRAAN_CRYSTAL', label: "🔮 M'Kraan Crystal" },
+                  { key: 'RECOVER', label: '❤️ Recover' },
+                  { key: 'RECOVER_F4', label: '4️⃣ Recover F4' },
                 ].map(({ key, label }) => (
                   <button
                     key={key}
@@ -599,78 +932,283 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
                       e.preventDefault();
                       adjustSpecialReward(key, -1);
                     }}
-                    title="Clique para +1, botão direito para -1"
-                    className="rounded-lg border border-amber-500/30 bg-amber-950/30 px-2 py-1 text-[10px] font-bold text-amber-200 hover:brightness-125"
+                    className="rounded-xl border border-amber-500/30 bg-amber-950/30 px-3 py-1.5 text-xs font-bold text-amber-200"
                   >
                     {label}: {save.specialRewards[key] ?? 0}
                   </button>
                 ))}
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* Right Panel: Integrated Thematic Setup for Selected Node */}
-        <div className="lg:col-span-5">
-          {selectedNode && matchedVillain ? (
-            <div className="sticky top-4 rounded-2xl border-2 border-amber-500/40 bg-slate-900/90 p-5 shadow-xl space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <MapPin className="h-5 w-5 text-amber-400" />
-                  <h4 className="font-black uppercase text-white">
-                    Setup: {selectedNode.name}
-                  </h4>
-                </div>
+            <div className="rounded-2xl border-2 border-slate-800 bg-slate-900/80 p-4 space-y-3">
+              <h3 className="text-sm font-black uppercase text-white">
+                Joias do Infinito ({save.infinityStones.length}/6)
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {['POWER', 'SPACE', 'TIME', 'SOUL', 'REALITY', 'MIND'].map(
+                  (stone) => {
+                    const active = save.infinityStones.includes(stone);
+                    return (
+                      <button
+                        key={stone}
+                        type="button"
+                        onClick={() => toggleInfinityStone(stone)}
+                        className={`rounded-xl border px-3 py-1.5 text-xs font-black uppercase ${
+                          active
+                            ? 'border-purple-400 bg-purple-600 text-white'
+                            : 'border-slate-700 bg-slate-950 text-slate-400'
+                        }`}
+                      >
+                        💎 {stone}
+                      </button>
+                    );
+                  },
+                )}
+              </div>
+
+              <h3 className="pt-2 text-sm font-black uppercase text-white">
+                Desbloquear Novo Herói no Roster
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  type="text"
+                  value={newHeroName}
+                  onChange={(e) => setNewHeroName(e.target.value)}
+                  placeholder="Nome do Herói..."
+                  className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                />
+                <select
+                  value={newHeroArea}
+                  onChange={(e) =>
+                    setNewHeroArea(e.target.value as 'AVX' | 'MULTIVERSE')
+                  }
+                  className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200"
+                >
+                  <option value="MULTIVERSE">Multiverse</option>
+                  <option value="AVX">Av/X</option>
+                </select>
                 <button
                   type="button"
-                  onClick={() => setRollSeed((s) => s + 1)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1.5 text-xs font-black text-slate-950 hover:bg-amber-400"
+                  onClick={unlockNewHero}
+                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500"
                 >
-                  <Dices className="h-3.5 w-3.5" />
-                  Re-rolar
+                  + Desbloquear
                 </button>
               </div>
-
-              <div>
-                <p className="mb-1.5 text-[11px] font-black uppercase text-amber-300">
-                  6 Locais Temáticos
-                </p>
-                <div className="grid gap-1.5 sm:grid-cols-2">
-                  {nodeLocations.map(({ location }) => (
-                    <div
-                      key={location.id}
-                      className="rounded-lg border border-slate-800 bg-slate-950/70 px-2.5 py-1.5 text-xs font-semibold text-slate-200"
-                    >
-                      {location.name}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="border-t border-slate-800 pt-3">
-                <p className="mb-1.5 text-[11px] font-black uppercase text-sky-400">
-                  Pool de Heróis Temáticos
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {nodeHeroes.map(({ hero }) => (
-                    <span
-                      key={hero.id}
-                      className="rounded-lg border border-sky-500/30 bg-sky-950/30 px-2.5 py-1 text-xs font-semibold text-sky-200"
-                    >
-                      {hero.name}
-                    </span>
-                  ))}
-                </div>
-              </div>
             </div>
-          ) : (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-center text-xs text-slate-400">
-              Clique em um vilão à esquerda para gerar os 6 Locais Temáticos e
-              o Pool de Heróis.
+          </div>
+
+          {/* Section Unlocks */}
+          <div className="rounded-2xl border-2 border-slate-800 bg-slate-900/80 p-4 space-y-3">
+            <h3 className="text-sm font-black uppercase text-white">
+              Desbloqueios de {activeSection.name} (Times, Pets &amp; Equipamentos)
+            </h3>
+            <div className="flex flex-wrap gap-1.5">
+              {activeSection.unlocks.map((u) => {
+                const unlocked = save.misc.includes(u);
+                return (
+                  <button
+                    key={u}
+                    type="button"
+                    onClick={() => toggleUnlockItem(u)}
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                      unlocked
+                        ? 'border-emerald-500/60 bg-emerald-950/40 text-emerald-200'
+                        : 'border-slate-700 bg-slate-950 text-slate-300'
+                    }`}
+                  >
+                    {unlocked && (
+                      <CheckCircle2 className="h-3 w-3 text-emerald-400" />
+                    )}
+                    {u}
+                  </button>
+                );
+              })}
             </div>
-          )}
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* TAB 3: HERÓIS (CANSAÇO & MORTOS) */}
+      {mvTab === 'heroes' && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-slate-800 bg-slate-900/80 p-4">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-sky-400" />
+              <span className="text-sm font-black uppercase text-white">
+                Roster do Megaverse ({heroEntries.length} desbloqueados)
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: 'all', label: 'Todos' },
+                  { id: 'ready', label: 'Disponíveis' },
+                  { id: 'cooldown', label: `Exaustos (${exhaustedCount})` },
+                  { id: 'dead', label: `Mortos (${deadCount})` },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setHeroFilter(f.id)}
+                  className={`rounded-lg px-3 py-1 text-xs font-bold ${
+                    heroFilter === f.id
+                      ? 'bg-sky-500 text-slate-950'
+                      : 'bg-slate-800 text-slate-300'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredHeroes.map(([key, h]) => (
+              <div
+                key={key}
+                className={`rounded-xl border-2 p-3.5 ${
+                  h.dead
+                    ? 'border-rose-600/50 bg-rose-950/20'
+                    : h.cooldown > 0
+                      ? 'border-amber-500/50 bg-amber-950/20'
+                      : 'border-emerald-500/40 bg-slate-900/80'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 className="font-bold text-white">
+                      {formatHeroKey(key)}
+                    </h4>
+                    <p className="text-[11px] text-slate-400">
+                      Área: {h.crossover ? 'Crossover (Ambas) 🌀' : h.area}
+                    </p>
+                  </div>
+                  <span
+                    className={`rounded px-2 py-0.5 text-[10px] font-black uppercase ${
+                      h.dead
+                        ? 'bg-rose-600 text-white'
+                        : h.cooldown > 0
+                          ? 'bg-amber-500 text-slate-950'
+                          : 'bg-emerald-600 text-white'
+                    }`}
+                  >
+                    {h.dead
+                      ? 'Morto 💀'
+                      : h.cooldown > 0
+                        ? `Exausto (${h.cooldown})`
+                        : 'Pronto'}
+                  </span>
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-800/80 pt-2">
+                  {!h.dead && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHeroCooldown(key, h.cooldown > 0 ? h.cooldown - 1 : 2)
+                      }
+                      className="inline-flex items-center gap-1 rounded bg-slate-800 px-2 py-1 text-[10px] font-bold text-amber-300 hover:bg-slate-700"
+                    >
+                      <Clock className="h-3 w-3" />
+                      {h.cooldown > 0 ? 'Descansar -1' : 'Exaurir (2)'}
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => toggleHeroDead(key)}
+                    className="inline-flex items-center gap-1 rounded bg-slate-800 px-2 py-1 text-[10px] font-bold text-rose-300 hover:bg-slate-700"
+                  >
+                    {h.dead ? (
+                      <>
+                        <Heart className="h-3 w-3 text-emerald-400" /> Reviver
+                      </>
+                    ) : (
+                      <>
+                        <Skull className="h-3 w-3" /> Morreu
+                      </>
+                    )}
+                  </button>
+
+                  {!h.crossover && !h.dead && (
+                    <button
+                      type="button"
+                      disabled={(save.specialRewards.PORTAL ?? 0) <= 0}
+                      onClick={() => spendPortalOnHero(key)}
+                      className="inline-flex items-center gap-1 rounded bg-indigo-950 px-2 py-1 text-[10px] font-bold text-indigo-200 hover:bg-indigo-900 disabled:opacity-40"
+                    >
+                      🌀 Usar Portal
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: PONTOS & VILÕES DERROTADOS */}
+      {mvTab === 'score' && (
+        <div className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl border-2 border-amber-500/40 bg-amber-950/20 p-4 text-center">
+              <p className="text-xs font-black uppercase text-amber-300">
+                Victory Points Totais
+              </p>
+              <p className="mt-1 text-3xl font-black text-white">
+                {totalStarsEarned} 🏆
+              </p>
+            </div>
+            <div className="rounded-2xl border-2 border-emerald-500/40 bg-emerald-950/20 p-4 text-center">
+              <p className="text-xs font-black uppercase text-emerald-300">
+                Vilões Derrotados
+              </p>
+              <p className="mt-1 text-3xl font-black text-white">
+                {defeatedVillainsList.length} / {totalVillainNodes}
+              </p>
+            </div>
+            <div className="rounded-2xl border-2 border-sky-500/40 bg-sky-950/20 p-4 text-center">
+              <p className="text-xs font-black uppercase text-sky-300">
+                Desbloqueios &amp; Joias
+              </p>
+              <p className="mt-1 text-3xl font-black text-white">
+                {save.misc.length} / 💎 {save.infinityStones.length}/6
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border-2 border-slate-800 bg-slate-900/80 p-5">
+            <h3 className="mb-3 text-sm font-black uppercase text-white">
+              Lista de Vilões Derrotados
+            </h3>
+            {defeatedVillainsList.length === 0 ? (
+              <p className="text-xs text-slate-400">
+                Nenhum vilão derrotado ainda. Registre vitórias na aba{' '}
+                <strong>Jogar</strong>!
+              </p>
+            ) : (
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {defeatedVillainsList.map(({ sectionName, node }) => (
+                  <div
+                    key={node.id}
+                    className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-950/20 px-3 py-2 text-xs"
+                  >
+                    <div>
+                      <p className="font-bold text-white">{node.name}</p>
+                      <p className="text-[10px] text-slate-400">{sectionName}</p>
+                    </div>
+                    <span className="font-black text-amber-300">
+                      +{node.stars} 🏆
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
