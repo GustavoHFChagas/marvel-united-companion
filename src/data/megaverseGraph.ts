@@ -39,56 +39,98 @@ export const SECTION_GRAPHS: Record<string, SectionGraph> = {
     sectionId: 'JOURNEY',
     startsUnlocked: true,
     nodes: [
-      { id: 'j-start', type: 'start', label: 'START ★', x: 50, y: 52 },
+      { id: 'j-start', type: 'start', label: 'START ★', x: 50, y: 54 },
       // 4 Starting Heroes directly connected to START
-      { id: 'j-cap-carter', type: 'hero', label: 'Captain Carter', x: 26, y: 48, heroArea: 'MULTIVERSE', autoReward: { heroKeys: [{ key: 'CAPTAIN_CARTER', area: 'MULTIVERSE' }] } },
-      { id: 'j-shuri', type: 'hero', label: 'Black Panther (Shuri)', x: 26, y: 66, heroArea: 'MULTIVERSE', autoReward: { heroKeys: [{ key: 'BLACK_PANTHER_SHURI', area: 'MULTIVERSE' }] } },
-      { id: 'j-mighty-thor', type: 'hero', label: 'Mighty Thor', x: 74, y: 48, heroArea: 'MULTIVERSE', autoReward: { heroKeys: [{ key: 'MIGHTY_THOR', area: 'MULTIVERSE' }] } },
-      { id: 'j-ironheart', type: 'hero', label: 'Ironheart', x: 74, y: 66, heroArea: 'MULTIVERSE', autoReward: { heroKeys: [{ key: 'IRONHEART', area: 'MULTIVERSE' }] } },
+      { id: 'j-cap-carter', type: 'hero', label: 'Captain Carter', x: 28, y: 46, heroArea: 'MULTIVERSE', autoReward: { heroKeys: [{ key: 'CAPTAIN_CARTER', area: 'MULTIVERSE' }] } },
+      { id: 'j-shuri', type: 'hero', label: 'Black Panther (Shuri)', x: 28, y: 64, heroArea: 'MULTIVERSE', autoReward: { heroKeys: [{ key: 'BLACK_PANTHER_SHURI', area: 'MULTIVERSE' }] } },
+      { id: 'j-mighty-thor', type: 'hero', label: 'Mighty Thor', x: 72, y: 46, heroArea: 'MULTIVERSE', autoReward: { heroKeys: [{ key: 'MIGHTY_THOR', area: 'MULTIVERSE' }] } },
+      { id: 'j-ironheart', type: 'hero', label: 'Ironheart', x: 72, y: 64, heroArea: 'MULTIVERSE', autoReward: { heroKeys: [{ key: 'IRONHEART', area: 'MULTIVERSE' }] } },
 
-      // Maestro (top-left)
-      { id: 'mv-maestro-start', type: 'villain', label: 'Maestro', villainId: 'maestro', stars: 3, x: 20, y: 28, autoReward: { tags: { KEY: 1, GEAR: 1 } } },
-      { id: 'j-alchemax', type: 'unlock', label: 'Alchemax (Location)', x: 10, y: 12, unlockKind: 'equipment' },
-      { id: 'j-jeff', type: 'unlock', label: 'Jeff (Pet)', x: 8, y: 46, unlockKind: 'pet' },
+      // Captain Carter branches (Gear -> Shield, Brain -> United Heroes -> Jeff)
+      { id: 'j-gate-cap-shield', type: 'gate', label: 'Gate: 1 Gear', x: 38, y: 36, gateCost: { GEAR: 1 } },
+      { id: 'j-cap-shield', type: 'unlock', label: "Captain Carter's Shield", x: 43, y: 27, unlockKind: 'equipment' },
+      { id: 'j-gate-united', type: 'gate', label: 'Gate: 1 Brain', x: 18, y: 46, gateCost: { BRAIN: 1 } },
+      { id: 'j-united-heroes', type: 'unlock', label: 'United Heroes Team', x: 12, y: 46, unlockKind: 'team' },
+      { id: 'j-jeff', type: 'unlock', label: 'Jeff (Pet)', x: 6, y: 34, unlockKind: 'pet' },
 
-      // Emperor Doom (top-center)
-      { id: 'j-gate-doom', type: 'gate', label: 'Gate: 3 Keys', x: 50, y: 34, gateCost: { KEY: 3 } },
-      { id: 'mv-emperor-doom', type: 'villain', label: 'Emperor Doom', villainId: 'emperor-doom', stars: 4, x: 50, y: 16, autoReward: { tags: { STAR: 1, KEY: 1, GEAR: 1 } } },
+      // Maestro (connected to Captain Carter)
+      { id: 'mv-maestro-start', type: 'villain', label: 'Maestro', villainId: 'maestro', stars: 3, x: 18, y: 26, autoReward: { tags: { KEY: 1, HOURGLASS: 1, PLANET: 1 } } },
+      { id: 'j-gate-alchemax', type: 'gate', label: 'Gate: 1 Brain', x: 12, y: 18, gateCost: { BRAIN: 1 } },
+      { id: 'j-alchemax', type: 'unlock', label: 'Alchemax (Location)', x: 10, y: 10, unlockKind: 'equipment' },
 
-      // Immortus (top-right)
-      { id: 'mv-immortus', type: 'villain', label: 'Immortus', villainId: 'immortus', stars: 3, x: 82, y: 28, autoReward: { tags: { KEY: 1, HOURGLASS: 1 } } },
-      { id: 'j-spidey-2099', type: 'hero', label: 'Spider-Man 2099', x: 92, y: 62, heroArea: 'MULTIVERSE', autoReward: { heroKeys: [{ key: 'SPIDER_MAN_2099', area: 'MULTIVERSE' }] } },
+      // Emperor Doom (Gate: 3 PLANET, NOT 3 Keys!)
+      { id: 'j-gate-doom', type: 'gate', label: 'Gate: 3 Planets', x: 50, y: 34, gateCost: { PLANET: 3 } },
+      { id: 'mv-emperor-doom', type: 'villain', label: 'Emperor Doom', villainId: 'emperor-doom', stars: 4, x: 50, y: 14, autoReward: { tags: { STAR: 1, KEY: 1, MAGIC: 1, BRAIN: 1, GEAR: 1 } } },
 
-      // Klaw (bottom-left) -> Auto: 1 Brain, 2 Gear + 2 pts -> Gates for Wakandans & Shields
-      { id: 'mv-klaw', type: 'villain', label: 'Klaw', villainId: 'klaw', stars: 2, x: 36, y: 82, autoReward: { tags: { BRAIN: 1, GEAR: 2 } } },
-      { id: 'j-gate-wakanda', type: 'gate', label: 'Gate: 1 Key', x: 18, y: 84, gateCost: { KEY: 1 } },
-      { id: 'j-wakandans', type: 'unlock', label: 'Wakandans Team', x: 8, y: 92, unlockKind: 'team' },
-      { id: 'j-shuri-shield', type: 'unlock', label: 'Hard Light Shield (Shuri)', x: 24, y: 95, unlockKind: 'equipment' },
-      { id: 'j-bp-shield', type: 'unlock', label: 'Hard Light Shield (BP)', x: 12, y: 74, unlockKind: 'equipment' },
+      // Mighty Thor branches (Gear -> Mjolnir, Brain -> A-Force, Immortus)
+      { id: 'j-gate-mjolnir', type: 'gate', label: 'Gate: 1 Gear', x: 62, y: 36, gateCost: { GEAR: 1 } },
+      { id: 'j-mjolnir', type: 'unlock', label: 'Mjolnir (Mighty Thor)', x: 57, y: 27, unlockKind: 'equipment' },
+      { id: 'j-gate-aforce', type: 'gate', label: 'Gate: 1 Brain', x: 82, y: 46, gateCost: { BRAIN: 1 } },
+      { id: 'j-aforce', type: 'unlock', label: 'A-Force Team', x: 88, y: 46, unlockKind: 'team' },
 
-      // Cosmic Ghost Rider (bottom-right) -> Auto: Hero CGR + Planet + Magic + Gear + 1 Portal + 2 pts
-      { id: 'mv-cosmic-gr', type: 'villain', label: 'Cosmic Ghost Rider', villainId: 'cosmic-ghost-rider', stars: 2, x: 64, y: 82, autoReward: { tags: { PLANET: 1, MAGIC: 1, GEAR: 1 }, portals: 1, heroKeys: [{ key: 'COSMIC_GHOST_RIDER', area: 'MULTIVERSE' }] } },
-      { id: 'j-gate-cgr', type: 'gate', label: 'Gate: 1 Key', x: 80, y: 84, gateCost: { KEY: 1 } },
-      { id: 'j-hell-cycle', type: 'unlock', label: 'Hell Cycle & Chain (CGR)', x: 92, y: 92, unlockKind: 'equipment' },
+      // Immortus -> Loki (1 Key) & TVA -> Hourglass Gate -> Star -> Spider-Man 2099
+      { id: 'mv-immortus', type: 'villain', label: 'Immortus', villainId: 'immortus', stars: 3, x: 82, y: 26, autoReward: { tags: { KEY: 1, HOURGLASS: 1, PLANET: 1, BRAIN: 1 } } },
+      { id: 'j-gate-loki', type: 'gate', label: 'Gate: 1 Key', x: 75, y: 18, gateCost: { KEY: 1 } },
+      { id: 'j-loki-hero', type: 'hero', label: 'Loki', x: 70, y: 10, heroArea: 'MULTIVERSE', autoReward: { heroKeys: [{ key: 'LOKI', area: 'MULTIVERSE' }] } },
+      { id: 'j-tva', type: 'unlock', label: 'TVA Headquarters', x: 92, y: 22, unlockKind: 'equipment' },
+      { id: 'j-gate-spidey2099', type: 'gate', label: 'Gate: 1 Hourglass', x: 92, y: 36, gateCost: { HOURGLASS: 1 } },
+      { id: 'j-spidey-2099', type: 'hero', label: 'Spider-Man 2099', x: 92, y: 58, heroArea: 'MULTIVERSE', autoReward: { tags: { STAR: 1 }, heroKeys: [{ key: 'SPIDER_MAN_2099', area: 'MULTIVERSE' }] } },
+
+      // Shuri -> Spear of Bashenga (1 Key -> 1 Gear)
+      { id: 'j-gate-spear', type: 'gate', label: 'Gate: 1 Key', x: 18, y: 70, gateCost: { KEY: 1 } },
+      { id: 'j-spear', type: 'unlock', label: 'Spear of Bashenga (BP/Shuri)', x: 12, y: 78, unlockKind: 'equipment' },
+
+      // Klaw (connected to START) -> Auto: 1 Brain, 2 Gear + 2 pts -> 1 Key Gate -> Wakandans & Shields
+      { id: 'mv-klaw', type: 'villain', label: 'Klaw', villainId: 'klaw', stars: 2, x: 38, y: 80, autoReward: { tags: { BRAIN: 1, GEAR: 2 } } },
+      { id: 'j-gate-wakanda', type: 'gate', label: 'Gate: 1 Key', x: 26, y: 84, gateCost: { KEY: 1 } },
+      { id: 'j-wakandans', type: 'unlock', label: 'Wakandans Team', x: 12, y: 92, unlockKind: 'team' },
+      { id: 'j-shuri-shield', type: 'unlock', label: 'Hard Light Shield (Shuri)', x: 26, y: 95, unlockKind: 'equipment' },
+      { id: 'j-bp-shield', type: 'unlock', label: 'Hard Light Shield (BP)', x: 38, y: 95, unlockKind: 'equipment' },
+
+      // Ironheart -> 1 Gear Gate -> Iron Man Suits
+      { id: 'j-gate-im-suits', type: 'gate', label: 'Gate: 1 Gear', x: 80, y: 72, gateCost: { GEAR: 1 } },
+      { id: 'j-im-suits', type: 'unlock', label: 'Iron Man Suits (3x)', x: 88, y: 76, unlockKind: 'equipment' },
+
+      // Cosmic Ghost Rider (connected to START) -> Auto: CGR hero + Planet + Magic + Gear + 1 Portal -> 1 Key Gate -> Hell Cycle/Chain
+      { id: 'mv-cosmic-gr', type: 'villain', label: 'Cosmic Ghost Rider', villainId: 'cosmic-ghost-rider', stars: 2, x: 62, y: 80, autoReward: { tags: { PLANET: 1, MAGIC: 1, GEAR: 1 }, portals: 1, heroKeys: [{ key: 'COSMIC_GHOST_RIDER', area: 'MULTIVERSE' }] } },
+      { id: 'j-gate-cgr', type: 'gate', label: 'Gate: 1 Key', x: 75, y: 90, gateCost: { KEY: 1 } },
+      { id: 'j-hell-cycle', type: 'unlock', label: 'Hell Cycle & Chain (CGR)', x: 90, y: 92, unlockKind: 'equipment' },
     ],
     edges: [
       ['j-start', 'j-cap-carter'],
       ['j-start', 'j-shuri'],
       ['j-start', 'j-mighty-thor'],
       ['j-start', 'j-ironheart'],
+      ['j-start', 'mv-klaw'],
+      ['j-start', 'mv-cosmic-gr'],
       ['j-start', 'j-gate-doom'],
       ['j-gate-doom', 'mv-emperor-doom'],
+      ['j-cap-carter', 'j-gate-cap-shield'],
+      ['j-gate-cap-shield', 'j-cap-shield'],
+      ['j-cap-carter', 'j-gate-united'],
+      ['j-gate-united', 'j-united-heroes'],
+      ['j-united-heroes', 'j-jeff'],
       ['j-cap-carter', 'mv-maestro-start'],
-      ['j-cap-carter', 'j-jeff'],
-      ['mv-maestro-start', 'j-alchemax'],
+      ['mv-maestro-start', 'j-gate-alchemax'],
+      ['j-gate-alchemax', 'j-alchemax'],
+      ['j-mighty-thor', 'j-gate-mjolnir'],
+      ['j-gate-mjolnir', 'j-mjolnir'],
+      ['j-mighty-thor', 'j-gate-aforce'],
+      ['j-gate-aforce', 'j-aforce'],
       ['j-mighty-thor', 'mv-immortus'],
-      ['j-ironheart', 'j-spidey-2099'],
-      ['j-shuri', 'mv-klaw'],
+      ['mv-immortus', 'j-gate-loki'],
+      ['j-gate-loki', 'j-loki-hero'],
+      ['mv-immortus', 'j-tva'],
+      ['j-tva', 'j-gate-spidey2099'],
+      ['j-gate-spidey2099', 'j-spidey-2099'],
+      ['j-shuri', 'j-gate-spear'],
+      ['j-gate-spear', 'j-spear'],
       ['mv-klaw', 'j-gate-wakanda'],
       ['j-gate-wakanda', 'j-wakandans'],
       ['j-gate-wakanda', 'j-shuri-shield'],
       ['j-gate-wakanda', 'j-bp-shield'],
-      ['j-ironheart', 'mv-cosmic-gr'],
+      ['j-ironheart', 'j-gate-im-suits'],
+      ['j-gate-im-suits', 'j-im-suits'],
       ['mv-cosmic-gr', 'j-gate-cgr'],
       ['j-gate-cgr', 'j-hell-cycle'],
     ],
