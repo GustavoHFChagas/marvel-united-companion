@@ -1,243 +1,1399 @@
 import { Villain } from '../types/marvel';
 
 export const VILLAINS: Villain[] = [
-  // S1
   {
-    id: 'vil-red-skull',
-    name: 'Red Skull',
-    expansionId: 's1-core',
-    themes: ['hydra-aim', 'avengers'],
-    signatureLocationIds: ['loc-shield-helicarrier', 'loc-shield-hq', 'loc-avengers-mansion'],
-    nemesisHeroIds: ['hero-captain-america', 'hero-winter-soldier', 'hero-black-widow', 'hero-nick-fury', 'hero-captain-carter'],
-    comicArcs: ['Hydra Rising', 'Captain America: Winter Soldier'],
+    "id": "red-skull",
+    "name": "Red Skull",
+    "expansionId": "avengers-core",
+    "themes": [
+      "avengers",
+      "nyc-street",
+      "hydra-aim"
+    ],
+    "signatureLocationIds": [
+      "shield-helicarrier",
+      "shield-hq",
+      "avengers-mansion"
+    ],
+    "nemesisHeroIds": [
+      "captain-america",
+      "winter-soldier",
+      "black-widow",
+      "nick-fury",
+      "falcon",
+      "captain-carter"
+    ],
+    "comicArcs": [
+      "Hydra Rising",
+      "Captain America: Winter Soldier"
+    ]
   },
   {
-    id: 'vil-ultron',
-    name: 'Ultron',
-    expansionId: 's1-core',
-    themes: ['avengers', 'hydra-aim'],
-    signatureLocationIds: ['loc-avengers-tower', 'loc-stark-labs', 'loc-avengers-mansion', 'loc-shield-helicarrier'],
-    nemesisHeroIds: ['hero-iron-man', 'hero-ant-man', 'hero-wasp', 'hero-vision', 'hero-scarlet-witch', 'hero-captain-america'],
-    comicArcs: ['Age of Ultron', 'Ultron Unlimited'],
+    "id": "ultron",
+    "name": "Ultron",
+    "expansionId": "avengers-core",
+    "themes": [
+      "avengers",
+      "nyc-street",
+      "hydra-aim"
+    ],
+    "signatureLocationIds": [
+      "avengers-tower",
+      "stark-labs",
+      "avengers-mansion",
+      "shield-helicarrier"
+    ],
+    "nemesisHeroIds": [
+      "iron-man",
+      "ant-man",
+      "wasp",
+      "vision",
+      "scarlet-witch",
+      "captain-america"
+    ],
+    "comicArcs": [
+      "Age of Ultron",
+      "Ultron Unlimited"
+    ]
   },
   {
-    id: 'vil-taskmaster',
-    name: 'Taskmaster',
-    expansionId: 's1-core',
-    themes: ['hydra-aim', 'nyc-street', 'avengers'],
-    signatureLocationIds: ['loc-shield-hq', 'loc-ny-police-hq', 'loc-times-square'],
-    nemesisHeroIds: ['hero-black-widow', 'hero-hawkeye', 'hero-captain-america', 'hero-spider-man', 'hero-moon-knight'],
-    comicArcs: ['S.H.I.E.L.D. Black Ops'],
+    "id": "taskmaster",
+    "name": "Taskmaster",
+    "expansionId": "avengers-core",
+    "themes": [
+      "avengers",
+      "nyc-street",
+      "hydra-aim"
+    ]
   },
   {
-    id: 'vil-loki',
-    name: 'Loki',
-    expansionId: 's1-asgard',
-    themes: ['asgard', 'mystic', 'avengers'],
-    signatureLocationIds: ['loc-asgard-palace', 'loc-bifrost', 'loc-odin-vault', 'loc-avengers-tower'],
-    nemesisHeroIds: ['hero-thor', 'hero-valkyrie', 'hero-iron-man', 'hero-captain-america', 'hero-hulk', 'hero-mighty-thor'],
-    comicArcs: ['Siege of Asgard', 'The Avengers (2012)'],
+    "id": "morlun",
+    "name": "Morlun",
+    "expansionId": "spider-geddon",
+    "themes": [
+      "spider-verse",
+      "multiverse"
+    ]
   },
   {
-    id: 'vil-ronan',
-    name: 'Ronan the Accuser',
-    expansionId: 's1-gotg',
-    themes: ['cosmic'],
-    signatureLocationIds: ['loc-dark-aster', 'loc-xandar', 'loc-knowhere', 'loc-milano'],
-    nemesisHeroIds: ['hero-star-lord', 'hero-gamora', 'hero-groot', 'hero-rocket', 'hero-captain-marvel', 'hero-nova'],
-    comicArcs: ['Annihilation', 'Guardians of the Galaxy'],
+    "id": "spot",
+    "name": "Spot",
+    "expansionId": "spider-geddon",
+    "themes": [
+      "spider-verse",
+      "multiverse"
+    ]
   },
   {
-    id: 'vil-killmonger',
-    name: 'Killmonger',
-    expansionId: 's1-wakanda',
-    themes: ['wakanda'],
-    signatureLocationIds: ['loc-wakanda-palace', 'loc-warrior-falls', 'loc-vibranium-mound', 'loc-shuri-lab'],
-    nemesisHeroIds: ['hero-black-panther', 'hero-shuri', 'hero-storm', 'hero-captain-america', 'hero-winter-soldier'],
-    comicArcs: ['Panther’s Rage', 'Rise of the Black Panther'],
+    "id": "anti-venom",
+    "name": "Anti-Venom",
+    "expansionId": "spider-geddon",
+    "themes": [
+      "spider-verse",
+      "multiverse"
+    ]
   },
   {
-    id: 'vil-green-goblin',
-    name: 'Green Goblin',
-    expansionId: 's1-spiderverse',
-    themes: ['spider-verse', 'nyc-street'],
-    signatureLocationIds: ['loc-oscorp', 'loc-brooklyn-bridge', 'loc-daily-bugle', 'loc-times-square'],
-    nemesisHeroIds: ['hero-spider-man', 'hero-miles-morales', 'hero-ghost-spider', 'hero-scarlet-spider', 'hero-daredevil'],
-    comicArcs: ['The Night Gwen Stacy Died', 'Dark Reign'],
+    "id": "superior-spider-man",
+    "name": "Superior Spider-Man",
+    "expansionId": "spider-geddon",
+    "themes": [
+      "spider-verse",
+      "multiverse"
+    ]
   },
   {
-    id: 'vil-thanos',
-    name: 'Thanos',
-    expansionId: 's1-infinity',
-    themes: ['cosmic', 'avengers'],
-    signatureLocationIds: ['loc-titan', 'loc-sanctuary-ii', 'loc-vormir', 'loc-avengers-compound'],
-    nemesisHeroIds: ['hero-adam-warlock', 'hero-gamora', 'hero-iron-man', 'hero-thor', 'hero-captain-marvel', 'hero-doctor-strange', 'hero-captain-america'],
-    comicArcs: ['The Infinity Gauntlet', 'Infinity'],
+    "id": "emperor-doom",
+    "name": "Emperor Doom",
+    "expansionId": "multiverse-core",
+    "themes": [
+      "multiverse",
+      "avengers",
+      "fantastic-four"
+    ]
   },
   {
-    id: 'vil-sinister-six',
-    name: 'Sinister Six',
-    expansionId: 's1-sinister6',
-    themes: ['spider-verse', 'nyc-street'],
-    signatureLocationIds: ['loc-nyc-bank', 'loc-coney-island', 'loc-daily-bugle', 'loc-oscorp', 'loc-queens'],
-    nemesisHeroIds: ['hero-spider-man', 'hero-miles-morales', 'hero-silk', 'hero-scarlet-spider', 'hero-daredevil'],
-    comicArcs: ['Return of the Sinister Six'],
+    "id": "immortus",
+    "name": "Immortus",
+    "expansionId": "multiverse-core",
+    "themes": [
+      "multiverse",
+      "avengers"
+    ]
   },
   {
-    id: 'vil-kingpin',
-    name: 'Kingpin',
-    expansionId: 's1-promos',
-    themes: ['nyc-street', 'spider-verse'],
-    signatureLocationIds: ['loc-ny-police-hq', 'loc-times-square', 'loc-daily-bugle', 'loc-nyc-bank'],
-    nemesisHeroIds: ['hero-daredevil', 'hero-spider-man', 'hero-luke-cage', 'hero-iron-fist', 'hero-jessica-jones', 'hero-moon-knight'],
-    comicArcs: ['Born Again', 'Shadowland'],
-  },
-
-  // S2 X-Men & FF
-  {
-    id: 'vil-juggernaut',
-    name: 'Juggernaut',
-    expansionId: 's2-core',
-    themes: ['x-men', 'mystic'],
-    signatureLocationIds: ['loc-xavier-school', 'loc-danger-room', 'loc-muir-island'],
-    nemesisHeroIds: ['hero-professor-x', 'hero-cyclops', 'hero-wolverine', 'hero-colossus', 'hero-spider-man'],
-    comicArcs: ['Nothing Can Stop the Juggernaut'],
+    "id": "maestro",
+    "name": "Maestro",
+    "expansionId": "multiverse-core",
+    "themes": [
+      "multiverse",
+      "avengers",
+      "gamma"
+    ]
   },
   {
-    id: 'vil-sabretooth',
-    name: 'Sabretooth',
-    expansionId: 's2-core',
-    themes: ['x-men', 'hydra-aim'],
-    signatureLocationIds: ['loc-weapon-x', 'loc-xavier-school', 'loc-danger-room'],
-    nemesisHeroIds: ['hero-wolverine', 'hero-psylocke', 'hero-cable', 'hero-rogue', 'hero-gambit'],
-    comicArcs: ['Weapon X', 'Mutant Massacre'],
+    "id": "cosmic-ghost-rider",
+    "name": "Cosmic Ghost Rider",
+    "expansionId": "multiverse-core",
+    "themes": [
+      "multiverse",
+      "avengers",
+      "cosmic",
+      "mystic"
+    ]
   },
   {
-    id: 'vil-mister-sinister',
-    name: 'Mister Sinister',
-    expansionId: 's2-blue',
-    themes: ['x-men', 'apocalypse'],
-    signatureLocationIds: ['loc-savage-land', 'loc-muir-island', 'loc-genosha'],
-    nemesisHeroIds: ['hero-cyclops', 'hero-jean-grey', 'hero-cable', 'hero-gambit', 'hero-havok' ],
-    comicArcs: ['Inferno', 'X-Cutioner’s Song'],
+    "id": "bulldozer",
+    "name": "Bulldozer",
+    "expansionId": "multiverse-core",
+    "themes": [
+      "multiverse",
+      "avengers"
+    ]
   },
   {
-    id: 'vil-sebastian-shaw',
-    name: 'Sebastian Shaw',
-    expansionId: 's2-gold',
-    themes: ['x-men', 'nyc-street'],
-    signatureLocationIds: ['loc-hellfire-club', 'loc-xavier-school'],
-    nemesisHeroIds: ['hero-emma-frost', 'hero-jean-grey', 'hero-cyclops', 'hero-wolverine', 'hero-storm', 'hero-kitty-pryde'],
-    comicArcs: ['Dark Phoenix Saga'],
+    "id": "piledriver",
+    "name": "Piledriver",
+    "expansionId": "multiverse-core",
+    "themes": [
+      "multiverse",
+      "avengers"
+    ]
   },
   {
-    id: 'vil-apocalypse',
-    name: 'Apocalypse',
-    expansionId: 's2-apocalypse',
-    themes: ['apocalypse', 'x-men'],
-    signatureLocationIds: ['loc-egypt-apocalypse', 'loc-genosha', 'loc-age-of-apoc-ny'],
-    nemesisHeroIds: ['hero-archangel', 'hero-cyclops', 'hero-cable', 'hero-jean-grey', 'hero-psylocke', 'hero-magneto', 'hero-blink'],
-    comicArcs: ['Age of Apocalypse', 'X-Cutioner’s Song'],
+    "id": "thunderball",
+    "name": "Thunderball",
+    "expansionId": "multiverse-core",
+    "themes": [
+      "multiverse",
+      "avengers"
+    ]
   },
   {
-    id: 'vil-stryfe',
-    name: 'Stryfe',
-    expansionId: 's2-xforce',
-    themes: ['x-men', 'multiverse'],
-    signatureLocationIds: ['loc-asteroid-m', 'loc-genosha', 'loc-futuristic-ny'],
-    nemesisHeroIds: ['hero-cable', 'hero-domino', 'hero-deadpool', 'hero-cyclops', 'hero-jean-grey'],
-    comicArcs: ['X-Cutioner’s Song'],
+    "id": "wrecker",
+    "name": "Wrecker",
+    "expansionId": "multiverse-core",
+    "themes": [
+      "multiverse",
+      "avengers"
+    ]
   },
   {
-    id: 'vil-nimrod',
-    name: 'Nimrod',
-    expansionId: 's2-dofp',
-    themes: ['x-men', 'multiverse'],
-    signatureLocationIds: ['loc-futuristic-ny', 'loc-genosha', 'loc-xavier-school'],
-    nemesisHeroIds: ['hero-kitty-pryde', 'hero-wolverine', 'hero-bishop', 'hero-rachel-summers', 'hero-colossus'],
-    comicArcs: ['Days of Future Past'],
+    "id": "fin-fang-foom",
+    "name": "Fin Fang Foom",
+    "expansionId": "multiverse-core",
+    "themes": [
+      "multiverse",
+      "avengers"
+    ]
   },
   {
-    id: 'vil-doctor-doom',
-    name: 'Doctor Doom',
-    expansionId: 's2-ff',
-    themes: ['fantastic-four', 'mystic', 'avengers'],
-    signatureLocationIds: ['loc-latveria', 'loc-baxter-building', 'loc-doomstadt'],
-    nemesisHeroIds: ['hero-mister-fantastic', 'hero-invisible-woman', 'hero-human-torch', 'hero-thing', 'hero-doctor-strange', 'hero-iron-man'],
-    comicArcs: ['Books of Doom', 'Secret Wars'],
-  },
-
-  // S3 Multiverse
-  {
-    id: 'vil-emperor-doom',
-    name: 'Emperor Doom',
-    expansionId: 's3-core',
-    themes: ['multiverse', 'mystic', 'fantastic-four'],
-    signatureLocationIds: ['loc-doomstadt', 'loc-tva', 'loc-latveria'],
-    nemesisHeroIds: ['hero-mister-fantastic', 'hero-doctor-strange', 'hero-captain-carter', 'hero-spider-man-2099', 'hero-black-panther'],
-    comicArcs: ['Secret Wars (2015)'],
-  },
-  {
-    id: 'vil-immortus',
-    name: 'Immortus',
-    expansionId: 's3-core',
-    themes: ['multiverse', 'avengers'],
-    signatureLocationIds: ['loc-tva', 'loc-nueva-york', 'loc-avengers-mansion'],
-    nemesisHeroIds: ['hero-captain-carter', 'hero-scarlet-witch', 'hero-vision', 'hero-iron-man', 'hero-spider-man-2099'],
-    comicArcs: ['Avengers Forever', 'Destiny War'],
+    "id": "green-goblin",
+    "name": "Green Goblin",
+    "expansionId": "spider-verse",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ],
+    "signatureLocationIds": [
+      "oscorp-tower",
+      "osborn-laboratories",
+      "brooklyn-bridge",
+      "daily-bugle",
+      "queens"
+    ],
+    "nemesisHeroIds": [
+      "spider-man",
+      "miles-morales",
+      "ghost-spider",
+      "scarlet-spider",
+      "silk"
+    ],
+    "comicArcs": [
+      "The Night Gwen Stacy Died",
+      "Dark Reign"
+    ]
   },
   {
-    id: 'vil-morlun',
-    name: 'Morlun',
-    expansionId: 's3-spidergeddon',
-    themes: ['spider-verse', 'multiverse'],
-    signatureLocationIds: ['loc-nueva-york', 'loc-times-square', 'loc-daily-bugle'],
-    nemesisHeroIds: ['hero-spider-man', 'hero-miles-morales', 'hero-ghost-spider', 'hero-spider-man-2099', 'hero-spider-noir', 'hero-spider-punk', 'hero-silk'],
-    comicArcs: ['Spider-Verse', 'Spider-Geddon'],
+    "id": "loki",
+    "name": "Loki",
+    "expansionId": "tales-of-asgard",
+    "themes": [
+      "asgard",
+      "mystic"
+    ],
+    "signatureLocationIds": [
+      "asgardian-palace",
+      "bifrost-bridge",
+      "throne-room",
+      "odins-vault"
+    ],
+    "nemesisHeroIds": [
+      "thor",
+      "valkyrie",
+      "beta-ray-bill",
+      "iron-man",
+      "captain-america",
+      "hulk",
+      "mighty-thor"
+    ],
+    "comicArcs": [
+      "Siege of Asgard",
+      "The Avengers"
+    ]
   },
   {
-    id: 'vil-galactus',
-    name: 'Galactus',
-    expansionId: 's3-galactus',
-    themes: ['cosmic', 'fantastic-four'],
-    signatureLocationIds: ['loc-taalo-galactus', 'loc-baxter-building', 'loc-xandar'],
-    nemesisHeroIds: ['hero-silver-surfer', 'hero-mister-fantastic', 'hero-invisible-woman', 'hero-human-torch', 'hero-thing', 'hero-nova'],
-    comicArcs: ['The Coming of Galactus'],
+    "id": "ronan",
+    "name": "Ronan",
+    "expansionId": "guardians",
+    "themes": [
+      "cosmic"
+    ]
   },
   {
-    id: 'vil-carnage',
-    name: 'Carnage',
-    expansionId: 's3-carnage',
-    themes: ['spider-verse', 'nyc-street'],
-    signatureLocationIds: ['loc-ravencroft', 'loc-daily-bugle', 'loc-times-square', 'loc-ny-police-hq'],
-    nemesisHeroIds: ['hero-spider-man', 'hero-cloak', 'hero-dagger', 'hero-scarlet-spider', 'hero-captain-america'],
-    comicArcs: ['Maximum Carnage'],
+    "id": "famine",
+    "name": "Famine",
+    "expansionId": "horsemen",
+    "themes": [
+      "apocalypse",
+      "x-men"
+    ]
   },
   {
-    id: 'vil-world-breaker-hulk',
-    name: 'World Breaker Hulk',
-    expansionId: 's3-wwh',
-    themes: ['gamma', 'avengers', 'cosmic'],
-    signatureLocationIds: ['loc-madison-square', 'loc-sakaar-arena', 'loc-baxter-building', 'loc-xavier-school'],
-    nemesisHeroIds: ['hero-hulkbuster', 'hero-iron-man', 'hero-doctor-strange', 'hero-black-bolt', 'hero-mister-fantastic', 'hero-sentry', 'hero-she-hulk'],
-    comicArcs: ['World War Hulk', 'Planet Hulk'],
+    "id": "war",
+    "name": "War",
+    "expansionId": "horsemen",
+    "themes": [
+      "apocalypse",
+      "x-men"
+    ]
   },
   {
-    id: 'vil-mephisto',
-    name: 'Mephisto',
-    expansionId: 's3-witchinghour',
-    themes: ['mystic'],
-    signatureLocationIds: ['loc-limbo', 'loc-sanctum-sanctorum'],
-    nemesisHeroIds: ['hero-ghost-rider', 'hero-doctor-strange', 'hero-magik', 'hero-elsa-bloodstone', 'hero-scarlet-witch', 'hero-silver-surfer'],
-    comicArcs: ['Damnation', 'Witching Hour'],
+    "id": "death",
+    "name": "Death",
+    "expansionId": "horsemen",
+    "themes": [
+      "apocalypse",
+      "x-men"
+    ]
   },
   {
-    id: 'vil-vulcan',
-    name: 'Vulcan',
-    expansionId: 's3-warkings',
-    themes: ['cosmic', 'x-men'],
-    signatureLocationIds: ['loc-chandilar', 'loc-attilan', 'loc-asteroid-m'],
-    nemesisHeroIds: ['hero-black-bolt', 'hero-medusa', 'hero-cyclops', 'hero-nova', 'hero-star-lord', 'hero-rocket'],
-    comicArcs: ['War of Kings'],
+    "id": "pestilence",
+    "name": "Pestilence",
+    "expansionId": "horsemen",
+    "themes": [
+      "apocalypse",
+      "x-men"
+    ]
   },
+  {
+    "id": "apocalypse",
+    "name": "Apocalypse",
+    "expansionId": "horsemen",
+    "themes": [
+      "apocalypse",
+      "x-men"
+    ],
+    "signatureLocationIds": [
+      "apocalypses-pyramid",
+      "genosha",
+      "xavier-institute"
+    ],
+    "nemesisHeroIds": [
+      "archangel",
+      "cyclops",
+      "cable",
+      "jean-grey",
+      "psylocke",
+      "magneto",
+      "blink",
+      "bishop"
+    ],
+    "comicArcs": [
+      "Age of Apocalypse",
+      "X-Cutioner's Song"
+    ]
+  },
+  {
+    "id": "juggernaut",
+    "name": "Juggernaut",
+    "expansionId": "xmen-core",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "sabretooth",
+    "name": "Sabretooth",
+    "expansionId": "xmen-core",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "mystique",
+    "name": "Mystique",
+    "expansionId": "xmen-core",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "magneto",
+    "name": "Magneto",
+    "expansionId": "xmen-core",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "pyro",
+    "name": "Pyro",
+    "expansionId": "xmen-core",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "toad",
+    "name": "Toad",
+    "expansionId": "xmen-core",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "blob",
+    "name": "Blob",
+    "expansionId": "xmen-core",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "mister-sinister",
+    "name": "Mister Sinister",
+    "expansionId": "xmen-blue",
+    "themes": [
+      "x-men"
+    ],
+    "signatureLocationIds": [
+      "the-savage-land",
+      "muir-island",
+      "genosha"
+    ],
+    "nemesisHeroIds": [
+      "cyclops",
+      "jean-grey",
+      "cable",
+      "gambit",
+      "havok",
+      "bishop"
+    ],
+    "comicArcs": [
+      "Inferno",
+      "X-Cutioner's Song"
+    ]
+  },
+  {
+    "id": "baron-zemo",
+    "name": "Baron Zemo",
+    "expansionId": "season-1-stretch-goals",
+    "themes": [
+      "hydra-aim"
+    ]
+  },
+  {
+    "id": "bullseye",
+    "name": "Bullseye",
+    "expansionId": "season-1-stretch-goals",
+    "themes": [
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "carnage",
+    "name": "Carnage",
+    "expansionId": "season-1-stretch-goals",
+    "themes": [
+      "spider-verse"
+    ],
+    "signatureLocationIds": [
+      "daily-bugle",
+      "times-square",
+      "brooklyn-bridge"
+    ],
+    "nemesisHeroIds": [
+      "spider-man",
+      "venom",
+      "cloak",
+      "dagger",
+      "scarlet-spider",
+      "firestar",
+      "anti-venom"
+    ],
+    "comicArcs": [
+      "Maximum Carnage"
+    ]
+  },
+  {
+    "id": "corvus-glaive",
+    "name": "Corvus Glaive",
+    "expansionId": "season-1-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "dormammu",
+    "name": "Dormammu",
+    "expansionId": "season-1-stretch-goals",
+    "themes": [
+      "mystic"
+    ]
+  },
+  {
+    "id": "modok",
+    "name": "M.O.D.O.K.",
+    "expansionId": "season-1-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "venom",
+    "name": "Venom",
+    "expansionId": "season-1-stretch-goals",
+    "themes": [
+      "spider-verse"
+    ]
+  },
+  {
+    "id": "kingpin",
+    "name": "Kingpin",
+    "expansionId": "season-1-stretch-goals",
+    "themes": [
+      "nyc-street"
+    ],
+    "signatureLocationIds": [
+      "ny-police-hq",
+      "times-square",
+      "daily-bugle",
+      "new-york-gauntlet"
+    ],
+    "nemesisHeroIds": [
+      "daredevil",
+      "spider-man",
+      "luke-cage",
+      "iron-fist",
+      "jessica-jones",
+      "elektra",
+      "the-punisher"
+    ],
+    "comicArcs": [
+      "Born Again",
+      "Shadowland"
+    ]
+  },
+  {
+    "id": "kang",
+    "name": "Kang",
+    "expansionId": "season-1-stretch-goals",
+    "themes": [
+      "multiverse"
+    ]
+  },
+  {
+    "id": "hela",
+    "name": "Hela",
+    "expansionId": "season-1-stretch-goals",
+    "themes": [
+      "asgard"
+    ]
+  },
+  {
+    "id": "rhino",
+    "name": "Rhino",
+    "expansionId": "season-1-stretch-goals",
+    "themes": [
+      "spider-verse"
+    ]
+  },
+  {
+    "id": "sebastian-shaw",
+    "name": "Sebastian Shaw",
+    "expansionId": "xmen-gold",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "deadpool",
+    "name": "Deadpool",
+    "expansionId": "deadpool",
+    "themes": [
+      "x-men",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "deadpool-challenge",
+    "name": "Deadpool (Challenge)",
+    "expansionId": "deadpool",
+    "themes": [
+      "x-men",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "bob",
+    "name": "Bob, Agent of Hydra",
+    "expansionId": "deadpool",
+    "themes": [
+      "x-men",
+      "nyc-street",
+      "hydra-aim"
+    ]
+  },
+  {
+    "id": "killmonger",
+    "name": "Killmonger",
+    "expansionId": "black-panther",
+    "themes": [
+      "wakanda",
+      "avengers"
+    ]
+  },
+  {
+    "id": "colossus",
+    "name": "Colossus",
+    "expansionId": "phoenix-five",
+    "themes": [
+      "x-men",
+      "cosmic"
+    ]
+  },
+  {
+    "id": "cyclops",
+    "name": "Cyclops",
+    "expansionId": "phoenix-five",
+    "themes": [
+      "x-men",
+      "cosmic"
+    ]
+  },
+  {
+    "id": "magik",
+    "name": "Magik",
+    "expansionId": "phoenix-five",
+    "themes": [
+      "x-men",
+      "cosmic",
+      "mystic"
+    ]
+  },
+  {
+    "id": "emma-frost",
+    "name": "Emma Frost",
+    "expansionId": "phoenix-five",
+    "themes": [
+      "x-men",
+      "cosmic"
+    ]
+  },
+  {
+    "id": "namor",
+    "name": "Namor",
+    "expansionId": "phoenix-five",
+    "themes": [
+      "x-men",
+      "cosmic"
+    ]
+  },
+  {
+    "id": "stryfe",
+    "name": "Stryfe",
+    "expansionId": "x-force",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "sentinel-i",
+    "name": "Sentinel I",
+    "expansionId": "days-of-future-past",
+    "themes": [
+      "x-men",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "sentinel-ii",
+    "name": "Sentinel II",
+    "expansionId": "days-of-future-past",
+    "themes": [
+      "x-men",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "sentinel-iii",
+    "name": "Sentinel III",
+    "expansionId": "days-of-future-past",
+    "themes": [
+      "x-men",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "nimrod",
+    "name": "Nimrod",
+    "expansionId": "days-of-future-past",
+    "themes": [
+      "x-men",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "sentinel-challenge",
+    "name": "Sentinel",
+    "expansionId": "days-of-future-past",
+    "themes": [
+      "x-men",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "scarlet-witch-quicksilver",
+    "name": "Scarlet Witch & Quicksilver",
+    "expansionId": "first-class",
+    "themes": [
+      "x-men",
+      "mystic"
+    ]
+  },
+  {
+    "id": "super-skrull",
+    "name": "Super-Skrull",
+    "expansionId": "fantastic-four",
+    "themes": [
+      "fantastic-four",
+      "nyc-street",
+      "cosmic"
+    ]
+  },
+  {
+    "id": "doctor-doom",
+    "name": "Doctor Doom",
+    "expansionId": "fantastic-four",
+    "themes": [
+      "fantastic-four",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "scream",
+    "name": "Scream",
+    "expansionId": "maximum-carnage",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "shriek",
+    "name": "Shriek",
+    "expansionId": "maximum-carnage",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "scorpion",
+    "name": "Scorpion",
+    "expansionId": "maximum-carnage",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "demogoblin-doppelganger",
+    "name": "Demogoblin & Doppelganger",
+    "expansionId": "maximum-carnage",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "morbius",
+    "name": "Morbius",
+    "expansionId": "maximum-carnage",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "new-sinister-six",
+    "name": "New Sinister Six",
+    "expansionId": "maximum-carnage",
+    "themes": [
+      "spider-verse",
+      "nyc-street",
+      "x-men"
+    ]
+  },
+  {
+    "id": "world-breaker-hulk",
+    "name": "World Breaker Hulk",
+    "expansionId": "world-war-hulk",
+    "themes": [
+      "gamma",
+      "avengers"
+    ]
+  },
+  {
+    "id": "the-void",
+    "name": "The Void",
+    "expansionId": "world-war-hulk",
+    "themes": [
+      "gamma",
+      "avengers"
+    ]
+  },
+  {
+    "id": "ares",
+    "name": "Ares",
+    "expansionId": "world-war-hulk",
+    "themes": [
+      "gamma",
+      "avengers"
+    ]
+  },
+  {
+    "id": "scarlet-witch",
+    "name": "Scarlet Witch",
+    "expansionId": "witching-hour",
+    "themes": [
+      "mystic"
+    ]
+  },
+  {
+    "id": "doctor-octopus",
+    "name": "Doctor Octopus",
+    "expansionId": "return-of-the-sinister-six",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "electro",
+    "name": "Electro",
+    "expansionId": "return-of-the-sinister-six",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "kraven",
+    "name": "Kraven",
+    "expansionId": "return-of-the-sinister-six",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "mysterio",
+    "name": "Mysterio",
+    "expansionId": "return-of-the-sinister-six",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "sandman",
+    "name": "Sandman",
+    "expansionId": "return-of-the-sinister-six",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "vulture",
+    "name": "Vulture",
+    "expansionId": "return-of-the-sinister-six",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "queen-veranke",
+    "name": "Queen Veranke",
+    "expansionId": "secret-invasion",
+    "themes": [
+      "avengers",
+      "cosmic"
+    ]
+  },
+  {
+    "id": "skrulls",
+    "name": "Skrulls",
+    "expansionId": "secret-invasion",
+    "themes": [
+      "avengers",
+      "cosmic"
+    ]
+  },
+  {
+    "id": "vulcan",
+    "name": "Vulcan",
+    "expansionId": "war-of-kings",
+    "themes": [
+      "cosmic",
+      "x-men"
+    ]
+  },
+  {
+    "id": "gladiator",
+    "name": "Gladiator",
+    "expansionId": "war-of-kings",
+    "themes": [
+      "cosmic",
+      "x-men"
+    ]
+  },
+  {
+    "id": "apocalypse-aoa",
+    "name": "Apocalypse (Age of Apocalypse)",
+    "expansionId": "age-of-apocalypse",
+    "themes": [
+      "apocalypse",
+      "x-men",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "dark-beast",
+    "name": "Dark Beast",
+    "expansionId": "age-of-apocalypse",
+    "themes": [
+      "apocalypse",
+      "x-men",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "nemesis",
+    "name": "Nemesis",
+    "expansionId": "age-of-apocalypse",
+    "themes": [
+      "apocalypse",
+      "x-men",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "annihilus",
+    "name": "Annihilus",
+    "expansionId": "annihilation",
+    "themes": [
+      "cosmic"
+    ]
+  },
+  {
+    "id": "air-walker",
+    "name": "Air-Walker",
+    "expansionId": "the-coming-of-galactus",
+    "themes": [
+      "cosmic",
+      "fantastic-four"
+    ]
+  },
+  {
+    "id": "firelord",
+    "name": "Firelord",
+    "expansionId": "the-coming-of-galactus",
+    "themes": [
+      "cosmic",
+      "fantastic-four"
+    ]
+  },
+  {
+    "id": "galactus",
+    "name": "Galactus",
+    "expansionId": "the-coming-of-galactus",
+    "themes": [
+      "cosmic",
+      "fantastic-four"
+    ],
+    "signatureLocationIds": [
+      "baxter-building",
+      "xandar",
+      "hala"
+    ],
+    "nemesisHeroIds": [
+      "silver-surfer",
+      "mister-fantastic",
+      "invisible-woman",
+      "human-torch",
+      "the-thing",
+      "nova"
+    ],
+    "comicArcs": [
+      "The Coming of Galactus"
+    ]
+  },
+  {
+    "id": "terrax",
+    "name": "Terrax",
+    "expansionId": "the-coming-of-galactus",
+    "themes": [
+      "cosmic",
+      "fantastic-four"
+    ]
+  },
+  {
+    "id": "abomination",
+    "name": "Abomination",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "gamma"
+    ]
+  },
+  {
+    "id": "absorbing-man",
+    "name": "Absorbing Man",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "blastaar",
+    "name": "Blastaar",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "chameleon",
+    "name": "Chameleon",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "multiverse"
+    ]
+  },
+  {
+    "id": "crimson-dynamo",
+    "name": "Crimson Dynamo",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "crossbones",
+    "name": "Crossbones",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "hydra-aim"
+    ]
+  },
+  {
+    "id": "enchantress",
+    "name": "Enchantress",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "asgard"
+    ]
+  },
+  {
+    "id": "gorr",
+    "name": "Gorr",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "high-evolutionary",
+    "name": "High Evolutionary",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "hobgoblin",
+    "name": "Hobgoblin",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "spider-verse"
+    ]
+  },
+  {
+    "id": "iron-patriot",
+    "name": "Iron Patriot",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "klaw",
+    "name": "Klaw",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "knull",
+    "name": "Knull",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "lizard",
+    "name": "Lizard",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "maximus",
+    "name": "Maximus",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "mole-man",
+    "name": "Mole Man",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "fantastic-four"
+    ]
+  },
+  {
+    "id": "purple-man",
+    "name": "Purple Man",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "shocker",
+    "name": "Shocker",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "titania",
+    "name": "Titania",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "cosmic"
+    ]
+  },
+  {
+    "id": "daken",
+    "name": "Daken",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "darkchild",
+    "name": "Darkchild",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "moonstone",
+    "name": "Moonstone",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "us-agent",
+    "name": "U.S. Agent",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "white-widow",
+    "name": "White Widow",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "red-hulk",
+    "name": "Red Hulk",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "gamma"
+    ]
+  },
+  {
+    "id": "darkstar",
+    "name": "Darkstar",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "ursa-major",
+    "name": "Ursa Major",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "red-guardian",
+    "name": "Red Guardian",
+    "expansionId": "season-3-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "black-dwarf",
+    "name": "Black Dwarf",
+    "expansionId": "infinity-gauntlet",
+    "themes": [
+      "cosmic",
+      "avengers",
+      "apocalypse"
+    ]
+  },
+  {
+    "id": "ebony-maw",
+    "name": "Ebony Maw",
+    "expansionId": "infinity-gauntlet",
+    "themes": [
+      "cosmic",
+      "avengers"
+    ]
+  },
+  {
+    "id": "proxima-midnight",
+    "name": "Proxima Midnight",
+    "expansionId": "infinity-gauntlet",
+    "themes": [
+      "cosmic",
+      "avengers"
+    ]
+  },
+  {
+    "id": "thanos",
+    "name": "Thanos",
+    "expansionId": "infinity-gauntlet",
+    "themes": [
+      "cosmic",
+      "avengers"
+    ],
+    "signatureLocationIds": [
+      "titan",
+      "sanctuary",
+      "thanos-palace",
+      "vormir",
+      "new-york-gauntlet"
+    ],
+    "nemesisHeroIds": [
+      "adam-warlock",
+      "gamora",
+      "iron-man",
+      "thor",
+      "captain-marvel",
+      "doctor-strange",
+      "captain-america",
+      "drax",
+      "nebula"
+    ],
+    "comicArcs": [
+      "The Infinity Gauntlet",
+      "Infinity"
+    ]
+  },
+  {
+    "id": "avalanche",
+    "name": "Avalanche",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "deathbird",
+    "name": "Deathbird",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "apocalypse"
+    ]
+  },
+  {
+    "id": "mastermind",
+    "name": "Mastermind",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "lady-deathstrike",
+    "name": "Lady Deathstrike",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "apocalypse"
+    ]
+  },
+  {
+    "id": "shadow-king",
+    "name": "Shadow King",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "silver-samurai",
+    "name": "Silver Samurai",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "omega-red",
+    "name": "Omega Red",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "arcade",
+    "name": "Arcade",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "sauron",
+    "name": "Sauron",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "mojo",
+    "name": "Mojo",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "brood-queen",
+    "name": "Brood Queen",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "onslaught",
+    "name": "Onslaught",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "dark-phoenix",
+    "name": "Dark Phoenix",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "legion",
+    "name": "Legion",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "emma-frost-promo",
+    "name": "Emma Frost",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "marrow",
+    "name": "Marrow",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "spiral",
+    "name": "Spiral",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "namor-promo",
+    "name": "Namor",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "callisto",
+    "name": "Callisto",
+    "expansionId": "season-2-stretch-goals",
+    "themes": [
+      "avengers"
+    ]
+  }
 ];

@@ -1,369 +1,1096 @@
 import { LocationItem } from '../types/marvel';
 
 export const LOCATIONS: LocationItem[] = [
-  // S1 Core
   {
-    id: 'loc-avengers-mansion',
-    name: 'Avengers Mansion',
-    expansionId: 's1-core',
-    themes: ['avengers', 'nyc-street'],
-    effect: 'Draw cards until you have 3 in hand.',
+    "id": "avengers-tower",
+    "name": "Avengers Tower",
+    "expansionId": "avengers-core",
+    "themes": ["avengers", "nyc-street"]
   },
   {
-    id: 'loc-avengers-tower',
-    name: 'Avengers Tower',
-    expansionId: 's1-core',
-    themes: ['avengers', 'nyc-street'],
-    effect: 'Search your deck for 1 card, shuffle, and place it on top.',
+    "id": "stark-labs",
+    "name": "Stark Labs",
+    "expansionId": "avengers-core",
+    "themes": ["avengers", "hydra-aim"]
   },
   {
-    id: 'loc-central-park',
-    name: 'Central Park',
-    expansionId: 's1-core',
-    themes: ['nyc-street', 'avengers', 'spider-verse'],
-    effect: 'Move up to 2 Civilians or Thugs from here to any other location.',
+    "id": "shield-helicarrier",
+    "name": "S.H.I.E.L.D. Helicarrier",
+    "expansionId": "avengers-core",
+    "themes": ["avengers", "hydra-aim"]
   },
   {
-    id: 'loc-ny-police-hq',
-    name: 'New York Police HQ',
-    expansionId: 's1-core',
-    themes: ['nyc-street', 'spider-verse'],
-    effect: 'Discard 1 Thug from any location.',
+    "id": "shield-hq",
+    "name": "S.H.I.E.L.D. HQ",
+    "expansionId": "avengers-core",
+    "themes": ["avengers", "hydra-aim"]
   },
   {
-    id: 'loc-shield-helicarrier',
-    name: 'S.H.I.E.L.D. Helicarrier',
-    expansionId: 's1-core',
-    themes: ['avengers', 'hydra-aim'],
-    effect: 'Move to any other location.',
+    "id": "central-park",
+    "name": "Central Park",
+    "expansionId": "avengers-core",
+    "themes": ["nyc-street", "avengers", "spider-verse"]
   },
   {
-    id: 'loc-shield-hq',
-    name: 'S.H.I.E.L.D. HQ',
-    expansionId: 's1-core',
-    themes: ['avengers', 'hydra-aim'],
-    effect: 'Discard 1 card to the bottom of your deck to remove 1 Crisis token anywhere.',
+    "id": "ny-police-hq",
+    "name": "New York Police HQ",
+    "expansionId": "avengers-core",
+    "themes": ["nyc-street", "spider-verse"]
   },
   {
-    id: 'loc-stark-labs',
-    name: 'Stark Labs',
-    expansionId: 's1-core',
-    themes: ['avengers', 'hydra-aim'],
-    effect: 'Swap a card from your hand with 1 of your cards in the Storyline.',
+    "id": "times-square",
+    "name": "Times Square",
+    "expansionId": "avengers-core",
+    "themes": ["nyc-street", "spider-verse"]
   },
   {
-    id: 'loc-times-square',
-    name: 'Times Square',
-    expansionId: 's1-core',
-    themes: ['nyc-street', 'spider-verse'],
-    effect: 'Rescue 1 Civilian from this location.',
-  },
-
-  // S1 Tales of Asgard
-  {
-    id: 'loc-asgard-palace',
-    name: 'Throne Room of Asgard',
-    expansionId: 's1-asgard',
-    themes: ['asgard', 'mystic'],
+    "id": "avengers-mansion-core",
+    "name": "Avengers Mansion (Core)",
+    "expansionId": "avengers-core",
+    "themes": ["avengers", "nyc-street"]
   },
   {
-    id: 'loc-bifrost',
-    name: 'The Bifrost',
-    expansionId: 's1-asgard',
-    themes: ['asgard', 'cosmic'],
+    "id": "brooklyn-bridge",
+    "name": "Brooklyn Bridge",
+    "expansionId": "spider-verse",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
   },
   {
-    id: 'loc-odin-vault',
-    name: "Odin's Vault",
-    expansionId: 's1-asgard',
-    themes: ['asgard', 'mystic'],
+    "id": "daily-bugle",
+    "name": "Daily Bugle",
+    "expansionId": "spider-verse",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
   },
   {
-    id: 'loc-heimdall-observatory',
-    name: "Heimdall's Observatory",
-    expansionId: 's1-asgard',
-    themes: ['asgard', 'cosmic'],
-  },
-
-  // S1 Guardians of the Galaxy
-  {
-    id: 'loc-knowhere',
-    name: 'Knowhere',
-    expansionId: 's1-gotg',
-    themes: ['cosmic'],
+    "id": "midtown-high-school",
+    "name": "Midtown High School",
+    "expansionId": "spider-verse",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
   },
   {
-    id: 'loc-milano',
-    name: 'The Milano',
-    expansionId: 's1-gotg',
-    themes: ['cosmic'],
+    "id": "osborn-laboratories",
+    "name": "Osborn Laboratories",
+    "expansionId": "spider-verse",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
   },
   {
-    id: 'loc-dark-aster',
-    name: 'Dark Aster',
-    expansionId: 's1-gotg',
-    themes: ['cosmic'],
+    "id": "oscorp-tower",
+    "name": "Oscorp Tower",
+    "expansionId": "spider-verse",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
   },
   {
-    id: 'loc-xandar',
-    name: 'Xandar',
-    expansionId: 's1-gotg',
-    themes: ['cosmic'],
-  },
-
-  // S1 Rise of the Black Panther
-  {
-    id: 'loc-wakanda-palace',
-    name: 'Royal Palace of Wakanda',
-    expansionId: 's1-wakanda',
-    themes: ['wakanda', 'avengers'],
+    "id": "queens",
+    "name": "Queens",
+    "expansionId": "spider-verse",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
   },
   {
-    id: 'loc-vibranium-mound',
-    name: 'Great Vibranium Mound',
-    expansionId: 's1-wakanda',
-    themes: ['wakanda'],
+    "id": "asgardian-palace",
+    "name": "Asgardian Palace",
+    "expansionId": "tales-of-asgard",
+    "themes": [
+      "asgard",
+      "mystic"
+    ]
   },
   {
-    id: 'loc-shuri-lab',
-    name: "Shuri's Lab",
-    expansionId: 's1-wakanda',
-    themes: ['wakanda', 'avengers'],
+    "id": "bifrost-bridge",
+    "name": "Bifrost Bridge",
+    "expansionId": "tales-of-asgard",
+    "themes": [
+      "asgard",
+      "mystic"
+    ]
   },
   {
-    id: 'loc-warrior-falls',
-    name: 'Warrior Falls',
-    expansionId: 's1-wakanda',
-    themes: ['wakanda'],
-  },
-
-  // S1 Enter the Spider-Verse & Sinister Six
-  {
-    id: 'loc-daily-bugle',
-    name: 'Daily Bugle',
-    expansionId: 's1-spiderverse',
-    themes: ['spider-verse', 'nyc-street'],
+    "id": "heimdalls-observatory",
+    "name": "Heimdall's Observatory",
+    "expansionId": "tales-of-asgard",
+    "themes": [
+      "asgard",
+      "mystic"
+    ]
   },
   {
-    id: 'loc-oscorp',
-    name: 'Oscorp',
-    expansionId: 's1-spiderverse',
-    themes: ['spider-verse', 'nyc-street'],
+    "id": "odins-vault",
+    "name": "Odin's Vault",
+    "expansionId": "tales-of-asgard",
+    "themes": [
+      "asgard",
+      "mystic"
+    ]
   },
   {
-    id: 'loc-brooklyn-bridge',
-    name: 'Brooklyn Bridge',
-    expansionId: 's1-spiderverse',
-    themes: ['spider-verse', 'nyc-street'],
+    "id": "throne-room",
+    "name": "Throne Room",
+    "expansionId": "tales-of-asgard",
+    "themes": [
+      "asgard",
+      "mystic"
+    ]
   },
   {
-    id: 'loc-queens',
-    name: 'Queens',
-    expansionId: 's1-spiderverse',
-    themes: ['spider-verse', 'nyc-street'],
+    "id": "valhalla",
+    "name": "Valhalla",
+    "expansionId": "tales-of-asgard",
+    "themes": [
+      "asgard",
+      "mystic"
+    ]
   },
   {
-    id: 'loc-nyc-bank',
-    name: 'Manhattan Bank',
-    expansionId: 's1-sinister6',
-    themes: ['spider-verse', 'nyc-street'],
+    "id": "collectors-museum",
+    "name": "Collector's Museum",
+    "expansionId": "guardians",
+    "themes": [
+      "cosmic"
+    ]
   },
   {
-    id: 'loc-coney-island',
-    name: 'Coney Island',
-    expansionId: 's1-sinister6',
-    themes: ['spider-verse', 'nyc-street'],
-  },
-
-  // S1 Infinity Gauntlet
-  {
-    id: 'loc-sanctuary-ii',
-    name: 'Sanctuary II',
-    expansionId: 's1-infinity',
-    themes: ['cosmic'],
+    "id": "kyln",
+    "name": "Kyln",
+    "expansionId": "guardians",
+    "themes": [
+      "cosmic"
+    ]
   },
   {
-    id: 'loc-titan',
-    name: 'Titan',
-    expansionId: 's1-infinity',
-    themes: ['cosmic'],
+    "id": "knowhere",
+    "name": "Knowhere",
+    "expansionId": "guardians",
+    "themes": [
+      "cosmic"
+    ]
   },
   {
-    id: 'loc-vormir',
-    name: 'Vormir',
-    expansionId: 's1-infinity',
-    themes: ['cosmic', 'mystic'],
+    "id": "the-milano",
+    "name": "The Milano",
+    "expansionId": "guardians",
+    "themes": [
+      "cosmic"
+    ]
   },
   {
-    id: 'loc-avengers-compound',
-    name: 'Avengers Compound',
-    expansionId: 's1-infinity',
-    themes: ['avengers', 'cosmic'],
-  },
-
-  // S2 X-Men Core & Expansions
-  {
-    id: 'loc-xavier-school',
-    name: "Xavier's School for Gifted Youngsters",
-    expansionId: 's2-core',
-    themes: ['x-men'],
+    "id": "morag",
+    "name": "Morag",
+    "expansionId": "guardians",
+    "themes": [
+      "cosmic"
+    ]
   },
   {
-    id: 'loc-danger-room',
-    name: 'Danger Room',
-    expansionId: 's2-core',
-    themes: ['x-men'],
+    "id": "xandar",
+    "name": "Xandar",
+    "expansionId": "guardians",
+    "themes": [
+      "cosmic"
+    ]
   },
   {
-    id: 'loc-cerebro',
-    name: 'Cerebro',
-    expansionId: 's2-core',
-    themes: ['x-men'],
+    "id": "golden-city",
+    "name": "Golden City",
+    "expansionId": "black-panther",
+    "themes": [
+      "wakanda",
+      "avengers"
+    ]
   },
   {
-    id: 'loc-genosha',
-    name: 'Genosha',
-    expansionId: 's2-core',
-    themes: ['x-men', 'apocalypse'],
+    "id": "great-mound",
+    "name": "Great Mound",
+    "expansionId": "black-panther",
+    "themes": [
+      "wakanda",
+      "avengers"
+    ]
   },
   {
-    id: 'loc-muir-island',
-    name: 'Muir Island',
-    expansionId: 's2-core',
-    themes: ['x-men'],
+    "id": "jabari-village",
+    "name": "Jabari Village",
+    "expansionId": "black-panther",
+    "themes": [
+      "wakanda",
+      "avengers"
+    ]
   },
   {
-    id: 'loc-asteroid-m',
-    name: 'Asteroid M',
-    expansionId: 's2-core',
-    themes: ['x-men', 'cosmic'],
+    "id": "royal-palace",
+    "name": "Royal Palace",
+    "expansionId": "black-panther",
+    "themes": [
+      "wakanda",
+      "avengers"
+    ]
   },
   {
-    id: 'loc-weapon-x',
-    name: 'Weapon X Facility',
-    expansionId: 's2-core',
-    themes: ['x-men', 'hydra-aim'],
+    "id": "shuris-lab",
+    "name": "Shuri's Lab",
+    "expansionId": "black-panther",
+    "themes": [
+      "wakanda",
+      "avengers"
+    ]
   },
   {
-    id: 'loc-savage-land',
-    name: 'The Savage Land',
-    expansionId: 's2-blue',
-    themes: ['x-men', 'avengers'],
+    "id": "wakanda-falls",
+    "name": "Wakanda Falls",
+    "expansionId": "black-panther",
+    "themes": [
+      "wakanda",
+      "avengers"
+    ]
   },
   {
-    id: 'loc-hellfire-club',
-    name: 'Hellfire Club',
-    expansionId: 's2-gold',
-    themes: ['x-men', 'nyc-street'],
+    "id": "asgard-gauntlet",
+    "name": "Asgard",
+    "expansionId": "infinity-gauntlet",
+    "themes": [
+      "cosmic",
+      "avengers",
+      "asgard"
+    ]
   },
   {
-    id: 'loc-deadpool-apt',
-    name: "Deadpool's Apartment",
-    expansionId: 's2-deadpool',
-    themes: ['x-men', 'nyc-street'],
+    "id": "hala",
+    "name": "Hala",
+    "expansionId": "infinity-gauntlet",
+    "themes": [
+      "cosmic",
+      "avengers"
+    ]
   },
   {
-    id: 'loc-baxter-building',
-    name: 'Baxter Building',
-    expansionId: 's2-ff',
-    themes: ['fantastic-four', 'nyc-street'],
+    "id": "new-york-gauntlet",
+    "name": "New York",
+    "expansionId": "infinity-gauntlet",
+    "themes": [
+      "cosmic",
+      "avengers",
+      "nyc-street"
+    ]
   },
   {
-    id: 'loc-negative-zone',
-    name: 'Negative Zone',
-    expansionId: 's2-ff',
-    themes: ['fantastic-four', 'cosmic'],
+    "id": "nidavellir",
+    "name": "Nidavellir",
+    "expansionId": "infinity-gauntlet",
+    "themes": [
+      "cosmic",
+      "avengers"
+    ]
   },
   {
-    id: 'loc-latveria',
-    name: 'Castle Doom (Latveria)',
-    expansionId: 's2-ff',
-    themes: ['fantastic-four', 'mystic'],
+    "id": "sanctum-sanctorum",
+    "name": "Sanctum Sanctorum",
+    "expansionId": "infinity-gauntlet",
+    "themes": [
+      "cosmic",
+      "avengers",
+      "mystic"
+    ]
   },
   {
-    id: 'loc-egypt-apocalypse',
-    name: 'Akkaba (Ancient Egypt)',
-    expansionId: 's2-apocalypse',
-    themes: ['apocalypse', 'x-men'],
+    "id": "vormir",
+    "name": "Vormir",
+    "expansionId": "infinity-gauntlet",
+    "themes": [
+      "cosmic",
+      "avengers"
+    ]
   },
   {
-    id: 'loc-futuristic-ny',
-    name: 'Dystopian New York (2029)',
-    expansionId: 's2-dofp',
-    themes: ['x-men', 'multiverse'],
-  },
-
-  // S3 Multiverse Core & Expansions
-  {
-    id: 'loc-tva',
-    name: 'TVA (Time Variance Authority)',
-    expansionId: 's3-core',
-    themes: ['multiverse'],
+    "id": "avengers-mansion",
+    "name": "Avengers' Mansion",
+    "expansionId": "infinity-gauntlet",
+    "themes": [
+      "cosmic",
+      "avengers"
+    ]
   },
   {
-    id: 'loc-nueva-york',
-    name: '2099 Nueva York',
-    expansionId: 's3-core',
-    themes: ['multiverse', 'spider-verse'],
+    "id": "quantum-tunnel",
+    "name": "Quantum Tunnel",
+    "expansionId": "infinity-gauntlet",
+    "themes": [
+      "cosmic",
+      "avengers"
+    ]
   },
   {
-    id: 'loc-doomstadt',
-    name: 'Doomstadt',
-    expansionId: 's3-core',
-    themes: ['multiverse', 'mystic', 'fantastic-four'],
+    "id": "sanctuary",
+    "name": "Sanctuary",
+    "expansionId": "infinity-gauntlet",
+    "themes": [
+      "cosmic",
+      "avengers"
+    ]
   },
   {
-    id: 'loc-limbo',
-    name: 'Limbo',
-    expansionId: 's3-witchinghour',
-    themes: ['mystic', 'x-men'],
+    "id": "thanos-palace",
+    "name": "Thanos' Palace",
+    "expansionId": "infinity-gauntlet",
+    "themes": [
+      "cosmic",
+      "avengers"
+    ]
   },
   {
-    id: 'loc-sanctum-sanctorum',
-    name: 'Sanctum Sanctorum',
-    expansionId: 's3-witchinghour',
-    themes: ['mystic', 'nyc-street', 'avengers'],
+    "id": "titan",
+    "name": "Titan",
+    "expansionId": "infinity-gauntlet",
+    "themes": [
+      "cosmic",
+      "avengers"
+    ]
   },
   {
-    id: 'loc-sakaar-arena',
-    name: 'Sakaar Great Arena',
-    expansionId: 's3-wwh',
-    themes: ['gamma', 'cosmic'],
+    "id": "wakanda-fields",
+    "name": "Wakanda Fields",
+    "expansionId": "infinity-gauntlet",
+    "themes": [
+      "cosmic",
+      "avengers",
+      "wakanda"
+    ]
   },
   {
-    id: 'loc-madison-square',
-    name: 'Madison Square Garden (WWH)',
-    expansionId: 's3-wwh',
-    themes: ['gamma', 'nyc-street', 'avengers'],
+    "id": "asteroid-m",
+    "name": "Asteroid M",
+    "expansionId": "xmen-core",
+    "themes": [
+      "x-men"
+    ]
   },
   {
-    id: 'loc-ravencroft',
-    name: 'Ravencroft Institute',
-    expansionId: 's3-carnage',
-    themes: ['spider-verse', 'nyc-street'],
+    "id": "genosha",
+    "name": "Genosha",
+    "expansionId": "xmen-core",
+    "themes": [
+      "x-men"
+    ]
   },
   {
-    id: 'loc-chandilar',
-    name: 'Chandilar (Shi-Ar Throneworld)',
-    expansionId: 's3-warkings',
-    themes: ['cosmic', 'x-men'],
+    "id": "hangar-bay",
+    "name": "Hangar Bay",
+    "expansionId": "xmen-core",
+    "themes": [
+      "x-men"
+    ]
   },
   {
-    id: 'loc-attilan',
-    name: 'Attilan',
-    expansionId: 's3-warkings',
-    themes: ['cosmic'],
+    "id": "muir-island",
+    "name": "Muir Island",
+    "expansionId": "xmen-core",
+    "themes": [
+      "x-men"
+    ]
   },
   {
-    id: 'loc-taalo-galactus',
-    name: 'Taa II (Galactus Worldship)',
-    expansionId: 's3-galactus',
-    themes: ['cosmic', 'fantastic-four'],
+    "id": "sentinel-space-station",
+    "name": "Sentinel Space Station",
+    "expansionId": "xmen-core",
+    "themes": [
+      "x-men"
+    ]
   },
   {
-    id: 'loc-age-of-apoc-ny',
-    name: 'Apocalypse Citadel (AoA)',
-    expansionId: 's3-aoa',
-    themes: ['apocalypse', 'x-men', 'multiverse'],
+    "id": "weapon-x-facility",
+    "name": "Weapon X Facility",
+    "expansionId": "xmen-core",
+    "themes": [
+      "x-men"
+    ]
   },
+  {
+    "id": "xavier-institute",
+    "name": "Xavier Institute",
+    "expansionId": "xmen-core",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "x-jet",
+    "name": "X-Jet",
+    "expansionId": "xmen-core",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "chandilar",
+    "name": "Chandilar",
+    "expansionId": "xmen-gold",
+    "themes": [
+      "x-men",
+      "cosmic"
+    ]
+  },
+  {
+    "id": "hellfire-club-building",
+    "name": "Hellfire Club Building",
+    "expansionId": "xmen-gold",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "krakoa",
+    "name": "Krakoa",
+    "expansionId": "xmen-gold",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "limbo",
+    "name": "Limbo",
+    "expansionId": "xmen-gold",
+    "themes": [
+      "x-men",
+      "mystic"
+    ]
+  },
+  {
+    "id": "excalibur-lighthouse",
+    "name": "Excalibur Lighthouse",
+    "expansionId": "xmen-blue",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "madripoor",
+    "name": "Madripoor",
+    "expansionId": "xmen-blue",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "mojoverse",
+    "name": "Mojoverse",
+    "expansionId": "xmen-blue",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "the-savage-land",
+    "name": "The Savage Land",
+    "expansionId": "xmen-blue",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "deadpools-apartment",
+    "name": "Deadpool's Apartment",
+    "expansionId": "deadpool",
+    "themes": [
+      "x-men",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "apocalypses-pyramid",
+    "name": "Apocalypse's Pyramid",
+    "expansionId": "horsemen",
+    "themes": [
+      "apocalypse",
+      "x-men"
+    ]
+  },
+  {
+    "id": "starlight-citadel",
+    "name": "Starlight Citadel",
+    "expansionId": "horsemen",
+    "themes": [
+      "apocalypse",
+      "x-men"
+    ]
+  },
+  {
+    "id": "cape-citadel",
+    "name": "Cape Citadel",
+    "expansionId": "first-class",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "island-m",
+    "name": "Island M",
+    "expansionId": "first-class",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "xaviers-school",
+    "name": "Xavier's School for Gifted Youngsters",
+    "expansionId": "first-class",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "the-danger-room",
+    "name": "The Danger Room",
+    "expansionId": "first-class",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "adirondack-mountains",
+    "name": "Adirondack Mountains",
+    "expansionId": "x-force",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "morlock-tunnel",
+    "name": "Morlock Tunnel",
+    "expansionId": "x-force",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "murderworld",
+    "name": "Murderworld",
+    "expansionId": "x-force",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "stryfe-secret-base",
+    "name": "Stryfe's Secret Base",
+    "expansionId": "x-force",
+    "themes": [
+      "x-men"
+    ]
+  },
+  {
+    "id": "yancy-street",
+    "name": "4 Yancy Street",
+    "expansionId": "fantastic-four",
+    "themes": [
+      "fantastic-four",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "baxter-building",
+    "name": "Baxter Building",
+    "expansionId": "fantastic-four",
+    "themes": [
+      "fantastic-four",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "latveria",
+    "name": "Latveria",
+    "expansionId": "fantastic-four",
+    "themes": [
+      "fantastic-four",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "mount-wundagore",
+    "name": "Mount Wundagore",
+    "expansionId": "fantastic-four",
+    "themes": [
+      "fantastic-four",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "alchemax-headquarters",
+    "name": "Alchemax Headquarters",
+    "expansionId": "multiverse-core",
+    "themes": [
+      "multiverse",
+      "avengers"
+    ]
+  },
+  {
+    "id": "kun-lun",
+    "name": "K'un-Lun",
+    "expansionId": "multiverse-core",
+    "themes": [
+      "multiverse",
+      "avengers"
+    ]
+  },
+  {
+    "id": "london",
+    "name": "London",
+    "expansionId": "multiverse-core",
+    "themes": [
+      "multiverse",
+      "avengers"
+    ]
+  },
+  {
+    "id": "muspelheim",
+    "name": "Muspelheim",
+    "expansionId": "multiverse-core",
+    "themes": [
+      "multiverse",
+      "avengers"
+    ]
+  },
+  {
+    "id": "niffleheim",
+    "name": "Niffleheim",
+    "expansionId": "multiverse-core",
+    "themes": [
+      "multiverse",
+      "avengers"
+    ]
+  },
+  {
+    "id": "project-pegasus",
+    "name": "Project P.E.G.A.S.U.S.",
+    "expansionId": "multiverse-core",
+    "themes": [
+      "multiverse",
+      "avengers"
+    ]
+  },
+  {
+    "id": "tva-headquarters",
+    "name": "TVA Headquarters",
+    "expansionId": "multiverse-core",
+    "themes": [
+      "multiverse",
+      "avengers"
+    ]
+  },
+  {
+    "id": "un-headquarters",
+    "name": "United Nations Headquarters",
+    "expansionId": "multiverse-core",
+    "themes": [
+      "multiverse",
+      "avengers"
+    ]
+  },
+  {
+    "id": "avengers-mountain",
+    "name": "Avengers Mountain",
+    "expansionId": "civil-war",
+    "themes": [
+      "avengers",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "bar-with-no-name",
+    "name": "Bar with No Name",
+    "expansionId": "civil-war",
+    "themes": [
+      "avengers",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "garrett-castle",
+    "name": "Garrett Castle",
+    "expansionId": "civil-war",
+    "themes": [
+      "avengers",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "the-raft",
+    "name": "The Raft",
+    "expansionId": "civil-war",
+    "themes": [
+      "avengers",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "sokovia",
+    "name": "Sokovia",
+    "expansionId": "civil-war",
+    "themes": [
+      "avengers",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "washington-dc",
+    "name": "Washington D.C.",
+    "expansionId": "civil-war",
+    "themes": [
+      "avengers",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "battleworld",
+    "name": "Battleworld",
+    "expansionId": "world-war-hulk",
+    "themes": [
+      "gamma",
+      "avengers"
+    ]
+  },
+  {
+    "id": "new-york-city-arena",
+    "name": "New York City Arena",
+    "expansionId": "world-war-hulk",
+    "themes": [
+      "gamma",
+      "avengers",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "sakaar",
+    "name": "Sakaar",
+    "expansionId": "world-war-hulk",
+    "themes": [
+      "gamma",
+      "avengers"
+    ]
+  },
+  {
+    "id": "bishop-building",
+    "name": "Bishop Building",
+    "expansionId": "maximum-carnage",
+    "themes": [
+      "spider-verse",
+      "nyc-street",
+      "x-men"
+    ]
+  },
+  {
+    "id": "fisk-tower",
+    "name": "Fisk Tower",
+    "expansionId": "maximum-carnage",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "hells-kitchen",
+    "name": "Hell's Kitchen",
+    "expansionId": "maximum-carnage",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "statue-of-liberty",
+    "name": "Statue of Liberty",
+    "expansionId": "maximum-carnage",
+    "themes": [
+      "spider-verse",
+      "nyc-street"
+    ]
+  },
+  {
+    "id": "africa",
+    "name": "Africa",
+    "expansionId": "coming-of-galactus",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "asia",
+    "name": "Asia",
+    "expansionId": "coming-of-galactus",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "europe",
+    "name": "Europe",
+    "expansionId": "coming-of-galactus",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "north-america",
+    "name": "North America",
+    "expansionId": "coming-of-galactus",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "oceania",
+    "name": "Oceania",
+    "expansionId": "coming-of-galactus",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "south-america",
+    "name": "South America",
+    "expansionId": "coming-of-galactus",
+    "themes": [
+      "avengers"
+    ]
+  },
+  {
+    "id": "camp-hammond",
+    "name": "Camp Hammond",
+    "expansionId": "secret-invasion",
+    "themes": [
+      "avengers",
+      "cosmic",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "mount-rushmore",
+    "name": "Mount Rushmore",
+    "expansionId": "secret-invasion",
+    "themes": [
+      "avengers",
+      "cosmic"
+    ]
+  },
+  {
+    "id": "the-peak-vii",
+    "name": "The Peak VII",
+    "expansionId": "secret-invasion",
+    "themes": [
+      "avengers",
+      "cosmic"
+    ]
+  },
+  {
+    "id": "san-francisco",
+    "name": "San Francisco",
+    "expansionId": "secret-invasion",
+    "themes": [
+      "avengers",
+      "cosmic"
+    ]
+  },
+  {
+    "id": "attilan",
+    "name": "Attilan",
+    "expansionId": "war-of-kings",
+    "themes": [
+      "cosmic",
+      "x-men"
+    ]
+  },
+  {
+    "id": "blue-area-of-the-moon",
+    "name": "Blue Area of the Moon",
+    "expansionId": "war-of-kings",
+    "themes": [
+      "cosmic",
+      "x-men"
+    ]
+  },
+  {
+    "id": "tarnax-iv",
+    "name": "Tarnax IV",
+    "expansionId": "war-of-kings",
+    "themes": [
+      "cosmic",
+      "x-men"
+    ]
+  },
+  {
+    "id": "watcher-citadel",
+    "name": "Watcher Citadel",
+    "expansionId": "war-of-kings",
+    "themes": [
+      "cosmic",
+      "x-men"
+    ]
+  },
+  {
+    "id": "avalon",
+    "name": "Avalon",
+    "expansionId": "age-of-apocalypse",
+    "themes": [
+      "apocalypse",
+      "x-men",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "the-core",
+    "name": "The Core",
+    "expansionId": "age-of-apocalypse",
+    "themes": [
+      "apocalypse",
+      "x-men",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "dark-beast-laboratory",
+    "name": "Dark Beast Laboratory",
+    "expansionId": "age-of-apocalypse",
+    "themes": [
+      "apocalypse",
+      "x-men",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "human-high-council-base",
+    "name": "Human High Council Base",
+    "expansionId": "age-of-apocalypse",
+    "themes": [
+      "apocalypse",
+      "x-men",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "arthros",
+    "name": "Arthros",
+    "expansionId": "annihilation",
+    "themes": [
+      "cosmic"
+    ]
+  },
+  {
+    "id": "harvester-of-sorrow",
+    "name": "Harvester of Sorrow",
+    "expansionId": "annihilation",
+    "themes": [
+      "cosmic"
+    ]
+  },
+  {
+    "id": "kree-lar",
+    "name": "Kree-Lar",
+    "expansionId": "annihilation",
+    "themes": [
+      "cosmic"
+    ]
+  },
+  {
+    "id": "nova-corps-headquarters",
+    "name": "Nova Corps Headquarters",
+    "expansionId": "annihilation",
+    "themes": [
+      "cosmic"
+    ]
+  },
+  {
+    "id": "great-weaver-temple",
+    "name": "Great Weaver Temple",
+    "expansionId": "spider-geddon",
+    "themes": [
+      "spider-verse",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "horizon-labs",
+    "name": "Horizon Labs",
+    "expansionId": "spider-geddon",
+    "themes": [
+      "spider-verse",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "japan",
+    "name": "Japan",
+    "expansionId": "spider-geddon",
+    "themes": [
+      "spider-verse",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "las-vegas",
+    "name": "Las Vegas",
+    "expansionId": "spider-geddon",
+    "themes": [
+      "spider-verse",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "loomworld",
+    "name": "Loomworld",
+    "expansionId": "spider-geddon",
+    "themes": [
+      "spider-verse",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "parker-residence",
+    "name": "Parker Residence",
+    "expansionId": "spider-geddon",
+    "themes": [
+      "spider-verse",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "sims-tower",
+    "name": "Sims Tower",
+    "expansionId": "spider-geddon",
+    "themes": [
+      "spider-verse",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "spider-island",
+    "name": "Spider-Island",
+    "expansionId": "spider-geddon",
+    "themes": [
+      "spider-verse",
+      "multiverse"
+    ]
+  },
+  {
+    "id": "valley-of-the-sleeping-dragon",
+    "name": "Valley of the Sleeping Dragon",
+    "expansionId": "fin-fang-foom",
+    "themes": [
+      "avengers",
+      "gamma"
+    ]
+  }
 ];
