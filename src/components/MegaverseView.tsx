@@ -143,6 +143,40 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
     }));
   }
 
+  function toggleUnlockItem(label: string) {
+    setSave((prev) => {
+      const exists = prev.misc.includes(label);
+      return {
+        ...prev,
+        misc: exists
+          ? prev.misc.filter((item) => item !== label)
+          : [...prev.misc, label],
+      };
+    });
+  }
+
+  function toggleInfinityStone(stone: string) {
+    setSave((prev) => {
+      const exists = prev.infinityStones.includes(stone);
+      return {
+        ...prev,
+        infinityStones: exists
+          ? prev.infinityStones.filter((s) => s !== stone)
+          : [...prev.infinityStones, stone],
+      };
+    });
+  }
+
+  function adjustSpecialReward(key: string, delta: number) {
+    setSave((prev) => ({
+      ...prev,
+      specialRewards: {
+        ...prev.specialRewards,
+        [key]: Math.max(0, (prev.specialRewards[key] ?? 0) + delta),
+      },
+    }));
+  }
+
   function handleImportSave() {
     try {
       const parsed = JSON.parse(importText) as Partial<MegaverseSave>;
@@ -501,20 +535,77 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
             })}
           </div>
 
-          {/* Unlocks in this Section */}
-          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-            <h4 className="mb-2 text-xs font-black uppercase text-slate-400">
-              Desbloqueios nesta Seção (Heróis, Times &amp; Equipamentos)
+          {/* Unlocks in this Section (Clickable) */}
+          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
+            <h4 className="text-xs font-black uppercase text-slate-400">
+              Desbloqueios nesta Seção (clique para marcar desbloqueado)
             </h4>
             <div className="flex flex-wrap gap-1.5">
-              {activeSection.unlocks.map((u) => (
-                <span
-                  key={u}
-                  className="rounded-lg border border-slate-700 bg-slate-950/80 px-2.5 py-1 text-xs font-semibold text-slate-200"
-                >
-                  {u}
-                </span>
-              ))}
+              {activeSection.unlocks.map((u) => {
+                const unlocked = save.misc.includes(u);
+                return (
+                  <button
+                    key={u}
+                    type="button"
+                    onClick={() => toggleUnlockItem(u)}
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                      unlocked
+                        ? 'border-emerald-500/60 bg-emerald-950/40 text-emerald-200'
+                        : 'border-slate-700 bg-slate-950/80 text-slate-300 hover:border-slate-600'
+                    }`}
+                  >
+                    {unlocked && <CheckCircle2 className="h-3 w-3 text-emerald-400" />}
+                    {u}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="border-t border-slate-800 pt-3">
+              <p className="mb-2 text-[11px] font-black uppercase text-purple-300">
+                Joias do Infinito &amp; Recompensas Especiais
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {['POWER', 'SPACE', 'TIME', 'SOUL', 'REALITY', 'MIND'].map(
+                  (stone) => {
+                    const active = save.infinityStones.includes(stone);
+                    return (
+                      <button
+                        key={stone}
+                        type="button"
+                        onClick={() => toggleInfinityStone(stone)}
+                        className={`rounded-lg border px-2 py-1 text-[10px] font-black uppercase transition ${
+                          active
+                            ? 'border-purple-400 bg-purple-600 text-white'
+                            : 'border-slate-700 bg-slate-950 text-slate-400 hover:border-slate-600'
+                        }`}
+                      >
+                        💎 {stone}
+                      </button>
+                    );
+                  },
+                )}
+                {[
+                  { key: 'PORTAL', label: '🌀 Portal' },
+                  { key: 'DANGER_ROOM', label: '🏋️ Danger Room' },
+                  { key: 'CAMP_HAMMOND', label: '🎖️ Camp Hammond' },
+                  { key: 'MKRAAN_CRYSTAL', label: "🔮 M'Kraan" },
+                ].map(({ key, label }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => adjustSpecialReward(key, 1)}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      adjustSpecialReward(key, -1);
+                    }}
+                    title="Clique para +1, botão direito para -1"
+                    className="rounded-lg border border-amber-500/30 bg-amber-950/30 px-2 py-1 text-[10px] font-bold text-amber-200 hover:brightness-125"
+                  >
+                    {label}: {save.specialRewards[key] ?? 0}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>

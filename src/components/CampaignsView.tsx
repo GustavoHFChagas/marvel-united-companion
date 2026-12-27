@@ -16,9 +16,10 @@ import {
   GAUNTLET_MODES,
   REFERENCE_CARDS,
 } from '../data/gauntletsAndChallenges';
+import { HEROES } from '../data/heroes';
 import { LOCATIONS } from '../data/locations';
 import { VILLAINS } from '../data/villains';
-import { suggestLocations } from '../utils/thematicEngine';
+import { suggestHeroPool, suggestLocations } from '../utils/thematicEngine';
 import { ActionText } from './ActionText';
 
 interface CampaignsViewProps {
@@ -54,6 +55,10 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
     Record<string, CampaignProgress>
   >(loadAllProgress);
   const [locSeed, setLocSeed] = useState(0);
+  const [selectedGauntletId, setSelectedGauntletId] = useState(
+    GAUNTLET_MODES[0].id,
+  );
+  const [gauntletLocSeed, setGauntletLocSeed] = useState(0);
   const [refFilter, setRefFilter] = useState<
     'all' | 'complication' | 'training' | 'battle-plan'
   >('all');
@@ -92,6 +97,30 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
       jitter: 12,
     });
   }, [activeGame, ownedExpansionIds, locSeed]);
+
+  const activeGauntlet =
+    GAUNTLET_MODES.find((g) => g.id === selectedGauntletId) ??
+    GAUNTLET_MODES[0];
+
+  const gauntletSetup = useMemo(() => {
+    void gauntletLocSeed;
+    const primaryVillainId =
+      activeGauntlet.villainIds[activeGauntlet.villainIds.length - 1] ??
+      activeGauntlet.villainIds[0];
+    const villain = VILLAINS.find((v) => v.id === primaryVillainId);
+    if (!villain) return { locations: [], heroes: [] };
+    return {
+      locations: suggestLocations(villain, LOCATIONS, {
+        ownedExpansionIds,
+        count: 6,
+        jitter: 14,
+      }),
+      heroes: suggestHeroPool(villain, HEROES, {
+        ownedExpansionIds,
+        poolSize: 10,
+      }),
+    };
+  }, [activeGauntlet, ownedExpansionIds, gauntletLocSeed]);
 
   function updateProgress(patch: Partial<CampaignProgress>) {
     setProgressMap((prev) => ({
@@ -437,41 +466,107 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
 
       {/* TAB 2: 7 Gauntlets / Big Box Modes */}
       {subTab === 'gauntlets' && (
-        <div className="grid gap-4 md:grid-cols-2">
-          {GAUNTLET_MODES.map((g) => (
-            <div
-              key={g.id}
-              className="rounded-2xl border-2 border-slate-800 bg-slate-900/80 p-5 shadow-lg"
-            >
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-black text-white">{g.name}</h3>
-                <span className="rounded bg-red-600 px-2 py-0.5 text-[10px] font-black text-white">
-                  {g.season}
-                </span>
+        <div className="space-y-6">
+          <div className="grid gap-4 md:grid-cols-2">
+            {GAUNTLET_MODES.map((g) => {
+              const isSelected = g.id === activeGauntlet.id;
+              return (
+                <div
+                  key={g.id}
+                  onClick={() => setSelectedGauntletId(g.id)}
+                  className={`cursor-pointer rounded-2xl border-2 p-5 shadow-lg transition ${
+                    isSelected
+                      ? 'border-amber-400 bg-slate-900'
+                      : 'border-slate-800 bg-slate-900/70 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-black text-white">{g.name}</h3>
+                    <span className="rounded bg-red-600 px-2 py-0.5 text-[10px] font-black text-white">
+                      {g.season}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-xs text-slate-300">{g.summary}</p>
+                  <div className="mt-3">
+                    <h4 className="text-[11px] font-black uppercase text-amber-400">
+                      Etapas
+                    </h4>
+                    <ul className="mt-1 space-y-1 text-xs text-slate-200">
+                      {g.stages.map((s) => (
+                        <li key={s}>• {s}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="mt-3 border-t border-slate-800 pt-2">
+                    <h4 className="text-[11px] font-black uppercase text-sky-400">
+                      Regras Especiais
+                    </h4>
+                    <ul className="mt-1 space-y-1 text-xs text-slate-300">
+                      {g.specialRules.map((r) => (
+                        <li key={r}>
+                          • <ActionText text={r} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Thematic Locations & Hero Pool for Selected Gauntlet */}
+          <div className="rounded-2xl border-2 border-amber-500/40 bg-slate-900/90 p-5 shadow-xl space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <MapPin className="h-5 w-5 text-amber-400" />
+                <div>
+                  <h3 className="font-black uppercase text-white">
+                    Setup Temático: {activeGauntlet.name}
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    6 Locais Temáticos + Pool de 10 Heróis conectados à história
+                    deste modo.
+                  </p>
+                </div>
               </div>
-              <p className="mt-2 text-xs text-slate-300">{g.summary}</p>
-              <div className="mt-3">
-                <h4 className="text-[11px] font-black uppercase text-amber-400">
-                  Etapas
-                </h4>
-                <ul className="mt-1 space-y-1 text-xs text-slate-200">
-                  {g.stages.map((s) => (
-                    <li key={s}>• {s}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="mt-3 border-t border-slate-800 pt-2">
-                <h4 className="text-[11px] font-black uppercase text-sky-400">
-                  Regras Especiais
-                </h4>
-                <ul className="mt-1 space-y-1 text-xs text-slate-300">
-                  {g.specialRules.map((r) => (
-                    <li key={r}>• {r}</li>
-                  ))}
-                </ul>
+              <button
+                type="button"
+                onClick={() => setGauntletLocSeed((s) => s + 1)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-black text-slate-950 hover:bg-amber-400"
+              >
+                <Dices className="h-3.5 w-3.5" />
+                Re-rolar Locais
+              </button>
+            </div>
+
+            <div className="grid gap-2 sm:grid-cols-3">
+              {gauntletSetup.locations.map(({ location }) => (
+                <div
+                  key={location.id}
+                  className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs font-semibold text-slate-200"
+                >
+                  {location.name}
+                </div>
+              ))}
+            </div>
+
+            <div className="border-t border-slate-800 pt-3">
+              <p className="mb-2 text-xs font-black uppercase text-sky-400">
+                Pool de Heróis Temáticos
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {gauntletSetup.heroes.map(({ hero, reasons }) => (
+                  <span
+                    key={hero.id}
+                    title={reasons[0]}
+                    className="rounded-lg border border-sky-500/30 bg-sky-950/30 px-2.5 py-1 text-xs font-semibold text-sky-200"
+                  >
+                    {hero.name}
+                  </span>
+                ))}
               </div>
             </div>
-          ))}
+          </div>
         </div>
       )}
 
