@@ -19,6 +19,12 @@ import {
 import { HEROES } from '../data/heroes';
 import { LOCATIONS } from '../data/locations';
 import { VILLAINS } from '../data/villains';
+import {
+  CLASSIC_S6_IDS,
+  NEW_S6_IDS,
+  SINISTER_SIX_MEMBERS,
+} from '../data/sinisterSix';
+import { getHeroBggStat, getVillainBggStat } from '../data/bggStats';
 import { suggestHeroPool, suggestLocations } from '../utils/thematicEngine';
 import { ActionText } from './ActionText';
 
@@ -59,6 +65,7 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
     GAUNTLET_MODES[0].id,
   );
   const [gauntletLocSeed, setGauntletLocSeed] = useState(0);
+  const [selectedS6Ids, setSelectedS6Ids] = useState<string[]>(CLASSIC_S6_IDS);
   const [refFilter, setRefFilter] = useState<
     'all' | 'complication' | 'training' | 'battle-plan'
   >('all');
@@ -104,18 +111,40 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
 
   const gauntletSetup = useMemo(() => {
     void gauntletLocSeed;
-    const primaryVillainId =
-      activeGauntlet.villainIds[activeGauntlet.villainIds.length - 1] ??
-      activeGauntlet.villainIds[0];
-    const villain = VILLAINS.find((v) => v.id === primaryVillainId);
-    if (!villain) return { locations: [], heroes: [] };
+    const foundVillain = activeGauntlet.villainIds
+      .map((vid) => VILLAINS.find((v) => v.id === vid))
+      .find((v) => Boolean(v));
+
+    const fallbackProfile = {
+      id: activeGauntlet.id,
+      name: activeGauntlet.name,
+      expansionId: 'civil-war',
+      themes: ['avengers', 'nyc-street', 'multiverse'] as const,
+      signatureLocationIds: [
+        'avengers-tower',
+        'times-square',
+        'shield-helicarrier',
+      ],
+      nemesisHeroIds: [
+        'captain-america-classic',
+        'iron-man-civil-war',
+        'spider-man',
+        'black-panther',
+      ],
+    };
+
+    const targetVillain = foundVillain ?? {
+      ...fallbackProfile,
+      themes: [...fallbackProfile.themes],
+    };
+
     return {
-      locations: suggestLocations(villain, LOCATIONS, {
+      locations: suggestLocations(targetVillain, LOCATIONS, {
         ownedExpansionIds,
         count: 6,
         jitter: 14,
       }),
-      heroes: suggestHeroPool(villain, HEROES, {
+      heroes: suggestHeroPool(targetVillain, HEROES, {
         ownedExpansionIds,
         poolSize: 10,
       }),
@@ -555,18 +584,115 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
                 Pool de Heróis Temáticos
               </p>
               <div className="flex flex-wrap gap-1.5">
-                {gauntletSetup.heroes.map(({ hero, reasons }) => (
-                  <span
-                    key={hero.id}
-                    title={reasons[0]}
-                    className="rounded-lg border border-sky-500/30 bg-sky-950/30 px-2.5 py-1 text-xs font-semibold text-sky-200"
-                  >
-                    {hero.name}
-                  </span>
-                ))}
+                {gauntletSetup.heroes.map(({ hero, reasons }) => {
+                  const hs = getHeroBggStat(hero.id);
+                  return (
+                    <span
+                      key={hero.id}
+                      title={reasons[0]}
+                      className="rounded-lg border border-sky-500/30 bg-sky-950/30 px-2.5 py-1 text-xs font-semibold text-sky-200"
+                    >
+                      {hero.name}
+                      {hs?.tokenGiver ? ' (+TK)' : ''}
+                      {hs?.hasEquipment ? ' 🛠' : ''}
+                    </span>
+                  );
+                })}
               </div>
             </div>
           </div>
+
+          {/* Sinister Six Assembled Picker (6/22 modular villains) */}
+          {(activeGauntlet.id === 'gauntlet-sinister6-s1' ||
+            activeGauntlet.id === 'gauntlet-max-carnage') && (
+            <div className="rounded-2xl border-2 border-red-500/40 bg-slate-900/90 p-5 shadow-xl space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-black uppercase text-white">
+                    Montar Sexteto Sinistro Assembled ({selectedS6Ids.length}/6)
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Escolha quais 6 dos 22 vilões modulares farão parte do
+                    Sexteto nesta partida.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedS6Ids(CLASSIC_S6_IDS)}
+                    className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-200 hover:bg-slate-700"
+                  >
+                    Clássico (S1)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedS6Ids(NEW_S6_IDS)}
+                    className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-200 hover:bg-slate-700"
+                  >
+                    Novo Sexteto (S3)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const shuffled = [...SINISTER_SIX_MEMBERS]
+                        .sort(() => Math.random() - 0.5)
+                        .slice(0, 6)
+                        .map((m) => m.id);
+                      setSelectedS6Ids(shuffled);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-black text-slate-950 hover:bg-amber-400"
+                  >
+                    <Dices className="h-3.5 w-3.5" />
+                    Sortear 6
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {SINISTER_SIX_MEMBERS.map((member) => {
+                  const chosen = selectedS6Ids.includes(member.id);
+                  const vs = getVillainBggStat(member.id);
+                  return (
+                    <button
+                      key={member.id}
+                      type="button"
+                      onClick={() =>
+                        setSelectedS6Ids((prev) =>
+                          prev.includes(member.id)
+                            ? prev.filter((id) => id !== member.id)
+                            : prev.length < 6
+                              ? [...prev, member.id]
+                              : prev,
+                        )
+                      }
+                      className={`rounded-xl border-2 p-2.5 text-left text-xs transition ${
+                        chosen
+                          ? 'border-red-500 bg-red-950/40 text-white'
+                          : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between font-bold">
+                        <span>
+                          {chosen ? '✓ ' : ''}
+                          {member.name} ({member.box})
+                        </span>
+                        <span className="text-[10px] text-amber-300">
+                          {member.health}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-slate-300">
+                        <ActionText text={`[BAM!] ${member.bam}`} />
+                      </p>
+                      <p className="mt-1 text-[10px] text-sky-300">
+                        Weak Spot: <ActionText text={member.weakSpot} />
+                        {vs ? ` • Diff ${'★'.repeat(vs.difficulty)}` : ''}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

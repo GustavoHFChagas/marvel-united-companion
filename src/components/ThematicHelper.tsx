@@ -21,6 +21,7 @@ import { EQUIPMENT_CARDS } from '../data/equipment';
 import { TEAM_DECKS } from '../data/teams';
 import { PET_COMPANIONS, SYMBIOTE_COMPANIONS } from '../data/companions';
 import { CHALLENGES, REFERENCE_CARDS } from '../data/gauntletsAndChallenges';
+import { getHeroBggStat, getVillainBggStat } from '../data/bggStats';
 import { THEME_LABELS, ThemeTag } from '../types/marvel';
 import { getCharacterImage } from '../utils/imageHelper';
 import { ActionText, THEME_ICONS } from './ActionText';
@@ -28,6 +29,7 @@ import {
   findCompatibleTeamDecks,
   findEquipmentForHeroes,
   pickRandomVillain,
+  suggestBalancedTeam,
   suggestCompanions,
   suggestHeroPool,
   suggestLocations,
@@ -87,6 +89,8 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
   );
   const [rollSeed, setRollSeed] = useState(0);
   const [modSeed, setModSeed] = useState(0);
+  const [teamSeed, setTeamSeed] = useState(0);
+  const [teamSize, setTeamSize] = useState(4);
   const [poolSize, setPoolSize] = useState(10);
   const [includeAntiHeroes, setIncludeAntiHeroes] = useState(true);
   const [pickedHeroIds, setPickedHeroIds] = useState<Set<string>>(new Set());
@@ -132,6 +136,15 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
       includeAntiHeroes,
     });
   }, [activeVillain, ownedExpansionIds, poolSize, includeAntiHeroes]);
+
+  const suggestedTeam = useMemo(
+    () => suggestBalancedTeam(heroPool, teamSize, teamSeed),
+    [heroPool, teamSize, teamSeed],
+  );
+
+  const villainStats = activeVillain
+    ? getVillainBggStat(activeVillain.id)
+    : null;
 
   const activeHeroNames = useMemo(() => {
     if (pickedHeroIds.size > 0) {
@@ -345,6 +358,27 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
                     ? ` • Arcos: ${activeVillain.comicArcs.join(', ')}`
                     : ''}
                 </p>
+                {villainStats && (
+                  <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-black uppercase">
+                    <span className="rounded bg-amber-500/20 px-2 py-0.5 text-amber-300">
+                      Dificuldade: {'★'.repeat(villainStats.difficulty)}
+                    </span>
+                    <span className="rounded bg-rose-500/20 px-2 py-0.5 text-rose-200">
+                      Capangas (H): {villainStats.h}
+                    </span>
+                    <span className="rounded bg-sky-500/20 px-2 py-0.5 text-sky-200">
+                      Outras Ameaças (O): {villainStats.o}
+                    </span>
+                    {villainStats.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded bg-slate-800 px-2 py-0.5 text-slate-200"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -475,9 +509,58 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
             </div>
           </div>
 
+          <div className="mb-4 rounded-xl border border-sky-500/30 bg-sky-950/20 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-black uppercase text-sky-300">
+                <span>Time Sugerido ({teamSize} Heróis):</span>
+                <select
+                  value={teamSize}
+                  onChange={(e) => setTeamSize(Number(e.target.value))}
+                  className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-xs text-white"
+                >
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                    <option key={n} value={n}>
+                      {n}P
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setTeamSeed((s) => s + 1)}
+                  className="inline-flex items-center gap-1 rounded bg-sky-500 px-2.5 py-1 text-[11px] font-black text-slate-950 hover:bg-sky-400"
+                >
+                  <Dices className="h-3.5 w-3.5" />
+                  Sugerir Outro Time
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPickedHeroIds(new Set(suggestedTeam.map((h) => h.id)))
+                  }
+                  className="rounded border border-sky-400/40 bg-sky-950 px-2.5 py-1 text-[11px] font-bold text-sky-200 hover:bg-sky-900"
+                >
+                  Aplicar Time
+                </button>
+              </div>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {suggestedTeam.map((h) => (
+                <span
+                  key={h.id}
+                  className="rounded-lg border border-sky-400/40 bg-slate-950 px-2.5 py-1 text-xs font-bold text-white"
+                >
+                  {h.name}
+                </span>
+              ))}
+            </div>
+          </div>
+
           <div className="grid gap-2.5 sm:grid-cols-2">
             {heroPool.map(({ hero, reasons }) => {
               const picked = pickedHeroIds.has(hero.id);
+              const hStats = getHeroBggStat(hero.id);
               return (
                 <button
                   key={hero.id}
@@ -508,6 +591,40 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
                       <p className="mt-0.5 truncate text-[11px] text-sky-300">
                         {reasons[0]}
                       </p>
+                      {hStats && (
+                        <div className="mt-1 flex flex-wrap gap-1 text-[9px] font-bold">
+                          {hStats.hasEquipment && (
+                            <span className="rounded bg-emerald-500/20 px-1 py-0.5 text-emerald-300">
+                              🛠 Equip
+                            </span>
+                          )}
+                          {hStats.tokenGiver && (
+                            <span className="rounded bg-amber-500/20 px-1 py-0.5 text-amber-300">
+                              +TK
+                            </span>
+                          )}
+                          {hStats.tokenNeeder && (
+                            <span className="rounded bg-rose-500/20 px-1 py-0.5 text-rose-300">
+                              -TK
+                            </span>
+                          )}
+                          {hStats.isMutant && (
+                            <span className="rounded bg-sky-500/20 px-1 py-0.5 text-sky-300">
+                              🧬 Mutant
+                            </span>
+                          )}
+                          {hStats.isF4 && (
+                            <span className="rounded bg-blue-500/20 px-1 py-0.5 text-blue-300">
+                              F4
+                            </span>
+                          )}
+                          {hStats.telepathy && (
+                            <span className="rounded bg-purple-500/20 px-1 py-0.5 text-purple-300">
+                              🔮 Telepatia
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                   <CheckCircle2

@@ -10,6 +10,7 @@ import {
 import { EquipmentCard } from '../data/equipment';
 import { TeamDeck } from '../data/teams';
 import { Companion } from '../data/companions';
+import { getHeroBggStat } from '../data/bggStats';
 
 export interface SuggestLocationsOptions {
   ownedExpansionIds: Set<string>;
@@ -216,4 +217,37 @@ export function suggestCompanions(
       return { companion, score: matches * 20 };
     })
     .sort((a, b) => b.score - a.score);
+}
+
+/**
+ * Picks a balanced thematic team of `teamSize` heroes from the hero pool,
+ * pairing -TK heroes with +TK token-givers when present.
+ */
+export function suggestBalancedTeam(
+  pool: HeroSuggestion[],
+  teamSize: number,
+  seed = 0,
+): Hero[] {
+  void seed;
+  if (pool.length === 0 || teamSize <= 0) return [];
+  const topCandidates = pool.slice(0, Math.max(teamSize * 2, 8)).map((p) => p.hero);
+  const shuffled = [...topCandidates].sort(() => Math.random() - 0.5);
+  const picked = shuffled.slice(0, Math.min(teamSize, shuffled.length));
+
+  // If a -TK hero is picked and no +TK hero is present, swap last slot with a +TK hero if available
+  const hasNeeder = picked.some((h) => getHeroBggStat(h.id)?.tokenNeeder);
+  const hasGiver = picked.some((h) => getHeroBggStat(h.id)?.tokenGiver);
+  if (hasNeeder && !hasGiver && picked.length > 1) {
+    const giver = pool
+      .map((p) => p.hero)
+      .find(
+        (h) =>
+          getHeroBggStat(h.id)?.tokenGiver &&
+          !picked.some((p) => p.id === h.id),
+      );
+    if (giver) {
+      picked[picked.length - 1] = giver;
+    }
+  }
+  return picked;
 }

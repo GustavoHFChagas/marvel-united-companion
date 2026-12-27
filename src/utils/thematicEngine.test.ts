@@ -25,9 +25,12 @@ import {
   findCompatibleTeamDecks,
   findEquipmentForHeroes,
   pickRandomVillain,
+  suggestBalancedTeam,
   suggestHeroPool,
   suggestLocations,
 } from './thematicEngine';
+import { SINISTER_SIX_MEMBERS } from '../data/sinisterSix';
+import { getHeroBggStat, getVillainBggStat } from '../data/bggStats';
 
 const ALL_EXPANSIONS = new Set(EXPANSIONS.map((e) => e.id));
 
@@ -174,5 +177,19 @@ describe('thematicEngine', () => {
     expect(afterCgr.tags.PLANET).toBe(1);
     expect(afterCgr.tags.MAGIC).toBe(1);
     expect(afterCgr.specialRewards.PORTAL).toBe(3);
+  });
+
+  it('provides all 22 Sinister Six Assembled members, BGG stats, and editable team suggestion', () => {
+    expect(SINISTER_SIX_MEMBERS).toHaveLength(22);
+    expect(getVillainBggStat('thanos')?.difficulty).toBe(4);
+    expect(getHeroBggStat('captain-america')?.tokenGiver).toBe(true);
+
+    const ultron = VILLAINS.find((v) => v.id === 'ultron')!;
+    const pool = suggestHeroPool(ultron, HEROES, {
+      ownedExpansionIds: ALL_EXPANSIONS,
+      poolSize: 10,
+    });
+    const team3 = suggestBalancedTeam(pool, 3, 1);
+    expect(team3).toHaveLength(3);
   });
 });
