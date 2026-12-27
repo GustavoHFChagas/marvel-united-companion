@@ -32,8 +32,16 @@ import { LOCATIONS } from '../data/locations';
 import { HEROES } from '../data/heroes';
 import { VILLAINS } from '../data/villains';
 import { getCharacterImage } from '../utils/imageHelper';
-import { getVillainBggStat } from '../data/bggStats';
-import { suggestHeroPool, suggestLocations } from '../utils/thematicEngine';
+import {
+  BUILD_BADGE_META,
+  getHeroBggStat,
+  getVillainBggStat,
+} from '../data/bggStats';
+import {
+  suggestBalancedTeam,
+  suggestHeroPool,
+  suggestLocations,
+} from '../utils/thematicEngine';
 import {
   SECTION_GRAPHS,
   buildFallbackSectionGraph,
@@ -87,15 +95,13 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
   const [heroFilter, setHeroFilter] = useState<
     'all' | 'ready' | 'cooldown' | 'dead'
   >('all');
-  const [newHeroName, setNewHeroName] = useState('');
-  const [newHeroArea, setNewHeroArea] = useState<'AVX' | 'MULTIVERSE'>(
-    'MULTIVERSE',
-  );
   const [showMiniMap, setShowMiniMap] = useState(true);
   const [showImportModal, setShowImportModal] = useState(false);
   const [importText, setImportText] = useState('');
   const [importError, setImportError] = useState('');
   const [rollSeed, setRollSeed] = useState(0);
+  const [mvTeamSize, setMvTeamSize] = useState(3);
+  const [mvTeamSeed, setMvTeamSeed] = useState(0);
 
   useEffect(() => {
     try {
@@ -156,6 +162,26 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
     return list;
   }, [completedSet, save]);
 
+  const readyGraphUnlocks = useMemo(() => {
+    const list: Array<{ sectionName: string; node: GraphNode }> = [];
+    for (const sec of MEGAVERSE_SECTIONS) {
+      const g =
+        SECTION_GRAPHS[sec.id] ??
+        buildFallbackSectionGraph(sec.id, sec.villains, sec.unlocks);
+      const reach = computeReachableNodeIds(g, completedSet);
+      for (const node of g.nodes) {
+        if (
+          (node.type === 'hero' || node.type === 'unlock') &&
+          reach.has(node.id) &&
+          !completedSet.has(node.id)
+        ) {
+          list.push({ sectionName: sec.name, node });
+        }
+      }
+    }
+    return list;
+  }, [completedSet]);
+
   const defeatedVillainsList = useMemo(() => {
     const list: Array<{
       sectionName: string;
@@ -209,6 +235,11 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
       poolSize: 8,
     });
   }, [matchedVillain, ownedExpansionIds]);
+
+  const mvSuggestedTeam = useMemo(
+    () => suggestBalancedTeam(nodeHeroes, mvTeamSize, mvTeamSeed),
+    [nodeHeroes, mvTeamSize, mvTeamSeed],
+  );
 
   const heroEntries = useMemo(
     () => Object.entries(save.heroes),
@@ -360,25 +391,6 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
         [key]: Math.max(0, (prev.specialRewards[key] ?? 0) + delta),
       },
     }));
-  }
-
-  function unlockNewHero() {
-    const clean = newHeroName.trim();
-    if (!clean) return;
-    const key = clean.toUpperCase().replace(/[^A-Z0-9]+/g, '_');
-    setSave((prev) => ({
-      ...prev,
-      heroes: {
-        ...prev.heroes,
-        [key]: prev.heroes[key] ?? {
-          dead: false,
-          crossover: false,
-          cooldown: 0,
-          area: newHeroArea,
-        },
-      },
-    }));
-    setNewHeroName('');
   }
 
   function toggleHeroDead(key: string) {
@@ -934,15 +946,60 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
                       </div>
                     ))}
                   </div>
-                  <div className="flex flex-wrap gap-1.5 border-t border-slate-800 pt-2">
-                    {nodeHeroes.map(({ hero }) => (
-                      <span
-                        key={hero.id}
-                        className="rounded-lg border border-sky-500/30 bg-sky-950/30 px-2 py-0.5 text-[11px] font-semibold text-sky-200"
+                  <div className="border-t border-slate-800 pt-3 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-[11px] font-black uppercase text-sky-300">
+                        <span>Time Sugerido:</span>
+                        <select
+                          value={mvTeamSize}
+                          onChange={(e) => setMvTeamSize(Number(e.target.value))}
+                          className="rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 text-[11px] text-white"
+                        >
+                          {[2, 3, 4].map((n) => (
+                            <option key={n} value={n}>
+                              {n}P
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setMvTeamSeed((s) => s + 1)}
+                        className="inline-flex items-center gap-1 rounded bg-sky-500 px-2 py-0.5 text-[10px] font-black text-slate-950 hover:bg-sky-400"
                       >
-                        {hero.name}
-                      </span>
-                    ))}
+                        <Dices className="h-3 w-3" />
+                        Sugerir Outro
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {mvSuggestedTeam.map((h) => {
+                        const hs = getHeroBggStat(h.id);
+                        return (
+                          <span
+                            key={h.id}
+                            className="rounded border border-sky-400/50 bg-sky-950/50 px-2 py-0.5 text-[11px] font-bold text-white"
+                          >
+                            {h.name} ({hs.tier})
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 border-t border-slate-800 pt-2">
+                    {nodeHeroes.map(({ hero }) => {
+                      const hs = getHeroBggStat(hero.id);
+                      return (
+                        <span
+                          key={hero.id}
+                          className="rounded-lg border border-sky-500/30 bg-sky-950/30 px-2 py-0.5 text-[11px] font-semibold text-sky-200"
+                        >
+                          {hero.name} • Tier {hs.tier} •{' '}
+                          {hs.build && BUILD_BADGE_META[hs.build].icon}{' '}
+                          {hs.build}
+                        </span>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -1047,30 +1104,40 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
             )}
           </div>
 
-          {/* Tags */}
+          {/* Tags (Mobile-friendly - / + steppers) */}
           <div className="rounded-2xl border-2 border-slate-800 bg-slate-900/80 p-4 space-y-3">
             <h3 className="text-sm font-black uppercase text-white">
-              Itens / Tags (clique +1, botão direito -1)
+              Itens / Tags (use − / + no celular ou desktop)
             </h3>
             <div className="flex flex-wrap gap-2">
               {displayedTags.map((tag) => {
                 const meta = MEGAVERSE_TAG_META[tag];
                 const count = save.tags[tag] ?? 0;
                 return (
-                  <button
+                  <div
                     key={tag}
-                    type="button"
-                    onClick={() => adjustTag(tag, 1)}
-                    onContextMenu={(e) => {
-                      e.preventDefault();
-                      adjustTag(tag, -1);
-                    }}
-                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold ${meta.color}`}
+                    className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-bold ${meta.color}`}
                   >
-                    <span>{meta.icon}</span>
-                    <span>{meta.label}:</span>
-                    <span>{count}</span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => adjustTag(tag, -1)}
+                      aria-label={`Diminuir ${meta.label}`}
+                      className="rounded bg-slate-950/60 px-1.5 py-0.5 text-xs font-black hover:bg-slate-950"
+                    >
+                      −
+                    </button>
+                    <span>
+                      {meta.icon} {meta.label}: {count}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => adjustTag(tag, 1)}
+                      aria-label={`Aumentar ${meta.label}`}
+                      className="rounded bg-slate-950/60 px-1.5 py-0.5 text-xs font-black hover:bg-slate-950"
+                    >
+                      +
+                    </button>
+                  </div>
                 );
               })}
             </div>
@@ -1084,18 +1151,28 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
               </h3>
               <div className="flex flex-wrap gap-2">
                 {(['MOVE', 'FIGHT', 'HEROIC', 'WILD'] as const).map((tk) => (
-                  <button
+                  <div
                     key={tk}
-                    type="button"
-                    onClick={() => adjustActionToken(tk, 1)}
-                    onContextMenu={(e) => {
-                      e.preventDefault();
-                      adjustActionToken(tk, -1);
-                    }}
-                    className="rounded-xl border border-emerald-500/30 bg-emerald-950/30 px-3 py-1.5 text-xs font-bold text-emerald-200"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-950/30 px-2.5 py-1 text-xs font-bold text-emerald-200"
                   >
-                    {tk}: {save.actionTokens[tk] ?? 0}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => adjustActionToken(tk, -1)}
+                      className="rounded bg-slate-950/60 px-1.5 py-0.5 font-black"
+                    >
+                      −
+                    </button>
+                    <span>
+                      {tk}: {save.actionTokens[tk] ?? 0}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => adjustActionToken(tk, 1)}
+                      className="rounded bg-slate-950/60 px-1.5 py-0.5 font-black"
+                    >
+                      +
+                    </button>
+                  </div>
                 ))}
               </div>
 
@@ -1107,22 +1184,32 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
                   { key: 'PORTAL', label: '🌀 Portal' },
                   { key: 'DANGER_ROOM', label: '🏋️ Danger Room' },
                   { key: 'CAMP_HAMMOND', label: '🎖️ Camp Hammond' },
-                  { key: 'MKRAAN_CRYSTAL', label: "🔮 M'Kraan Crystal" },
+                  { key: 'MKRAAN_CRYSTAL', label: "🔮 M'Kraan" },
                   { key: 'RECOVER', label: '❤️ Recover' },
                   { key: 'RECOVER_F4', label: '4️⃣ Recover F4' },
                 ].map(({ key, label }) => (
-                  <button
+                  <div
                     key={key}
-                    type="button"
-                    onClick={() => adjustSpecialReward(key, 1)}
-                    onContextMenu={(e) => {
-                      e.preventDefault();
-                      adjustSpecialReward(key, -1);
-                    }}
-                    className="rounded-xl border border-amber-500/30 bg-amber-950/30 px-3 py-1.5 text-xs font-bold text-amber-200"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-950/30 px-2.5 py-1 text-xs font-bold text-amber-200"
                   >
-                    {label}: {save.specialRewards[key] ?? 0}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => adjustSpecialReward(key, -1)}
+                      className="rounded bg-slate-950/60 px-1.5 py-0.5 font-black"
+                    >
+                      −
+                    </button>
+                    <span>
+                      {label}: {save.specialRewards[key] ?? 0}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => adjustSpecialReward(key, 1)}
+                      className="rounded bg-slate-950/60 px-1.5 py-0.5 font-black"
+                    >
+                      +
+                    </button>
+                  </div>
                 ))}
               </div>
             </div>
@@ -1154,34 +1241,27 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
               </div>
 
               <h3 className="pt-2 text-sm font-black uppercase text-white">
-                Desbloquear Novo Herói no Roster
+                Desbloquear Heróis / Itens Alcançáveis no Grafo ({readyGraphUnlocks.length})
               </h3>
-              <div className="flex flex-wrap gap-2">
-                <input
-                  type="text"
-                  value={newHeroName}
-                  onChange={(e) => setNewHeroName(e.target.value)}
-                  placeholder="Nome do Herói..."
-                  className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
-                />
-                <select
-                  value={newHeroArea}
-                  onChange={(e) =>
-                    setNewHeroArea(e.target.value as 'AVX' | 'MULTIVERSE')
-                  }
-                  className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200"
-                >
-                  <option value="MULTIVERSE">Multiverse</option>
-                  <option value="AVX">Av/X</option>
-                </select>
-                <button
-                  type="button"
-                  onClick={unlockNewHero}
-                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500"
-                >
-                  + Desbloquear
-                </button>
-              </div>
+              {readyGraphUnlocks.length === 0 ? (
+                <p className="text-xs text-slate-400">
+                  Nenhum desbloqueio pendente nos caminhos abertos. Derrote
+                  vilões ou pague Gates para revelar novos nós!
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {readyGraphUnlocks.map(({ sectionName, node }) => (
+                    <button
+                      key={node.id}
+                      type="button"
+                      onClick={() => handleClaimHeroOrUnlock(node)}
+                      className="rounded-lg border border-sky-400/50 bg-sky-950/40 px-2.5 py-1 text-xs font-bold text-sky-200 hover:bg-sky-900/60"
+                    >
+                      + {sectionName}: {node.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
