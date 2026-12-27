@@ -12,6 +12,10 @@ import {
   REFERENCE_CARDS,
 } from '../data/gauntletsAndChallenges';
 import {
+  DEFAULT_MEGAVERSE_SAVE,
+  MEGAVERSE_SECTIONS,
+} from '../data/megaverse';
+import {
   findCompatibleTeamDecks,
   findEquipmentForHeroes,
   pickRandomVillain,
@@ -119,5 +123,11 @@ describe('thematicEngine', () => {
     expect(GAUNTLET_MODES).toHaveLength(7);
     expect(CHALLENGES).toHaveLength(15);
     expect(REFERENCE_CARDS).toHaveLength(36);
+  });
+
+  it('includes all 18 megaverse sections and valid default save schema', () => {
+    expect(MEGAVERSE_SECTIONS).toHaveLength(18);
+    expect(DEFAULT_MEGAVERSE_SAVE.specialRewards.PORTAL).toBe(2);
+    expect(DEFAULT_MEGAVERSE_SAVE.connectedPaths).toContain('JOURNEY_GROUP_1');
   });
 });
