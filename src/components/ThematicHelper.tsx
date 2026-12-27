@@ -8,16 +8,65 @@ import {
   Skull,
   Search,
   CheckCircle2,
+  Shuffle,
+  Wrench,
+  ShieldAlert,
+  PawPrint,
 } from 'lucide-react';
 import { EXPANSIONS } from '../data/expansions';
 import { HEROES } from '../data/heroes';
 import { LOCATIONS } from '../data/locations';
 import { VILLAINS } from '../data/villains';
-import { THEME_LABELS } from '../types/marvel';
-import { suggestHeroPool, suggestLocations } from '../utils/thematicEngine';
+import { EQUIPMENT_CARDS } from '../data/equipment';
+import { TEAM_DECKS } from '../data/teams';
+import { PET_COMPANIONS, SYMBIOTE_COMPANIONS } from '../data/companions';
+import { THEME_LABELS, ThemeTag } from '../types/marvel';
+import { getCharacterImage } from '../utils/imageHelper';
+import {
+  findCompatibleTeamDecks,
+  findEquipmentForHeroes,
+  pickRandomVillain,
+  suggestCompanions,
+  suggestHeroPool,
+  suggestLocations,
+} from '../utils/thematicEngine';
 
 interface ThematicHelperProps {
   ownedExpansionIds: Set<string>;
+}
+
+function Portrait({
+  id,
+  name,
+  variant = 'hero',
+}: {
+  id: string;
+  name: string;
+  variant?: 'hero' | 'villain';
+}) {
+  const url = getCharacterImage(id);
+  const borderClass =
+    variant === 'villain'
+      ? 'border-red-500 bg-red-950/60'
+      : 'border-sky-400 bg-sky-950/60';
+
+  if (url) {
+    return (
+      <img
+        src={url}
+        alt={name}
+        loading="lazy"
+        className={`h-12 w-12 shrink-0 rounded-lg border-2 object-cover shadow-md ${borderClass}`}
+      />
+    );
+  }
+  return (
+    <div
+      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border-2 text-sm font-black uppercase text-white ${borderClass}`}
+    >
+      {name.slice(0, 2)}
+    </div>
+  );
 }
 
 export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
@@ -27,6 +76,7 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
   );
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [themeFilter, setThemeFilter] = useState<ThemeTag | 'all'>('all');
   const [selectedVillainId, setSelectedVillainId] = useState<string>(
     () => availableVillains[0]?.id ?? VILLAINS[0].id,
   );
@@ -45,13 +95,16 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
 
   const filteredVillains = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return availableVillains;
-    return availableVillains.filter(
-      (v) =>
+    return availableVillains.filter((v) => {
+      const matchesTheme =
+        themeFilter === 'all' || v.themes.includes(themeFilter);
+      const matchesQuery =
+        !q ||
         v.name.toLowerCase().includes(q) ||
-        v.themes.some((t) => THEME_LABELS[t].toLowerCase().includes(q)),
-    );
-  }, [availableVillains, searchQuery]);
+        v.themes.some((t) => THEME_LABELS[t].toLowerCase().includes(q));
+      return matchesTheme && matchesQuery;
+    });
+  }, [availableVillains, searchQuery, themeFilter]);
 
   const activeVillain =
     availableVillains.find((v) => v.id === selectedVillainId) ??
@@ -59,7 +112,6 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
 
   const locationSuggestions = useMemo(() => {
     if (!activeVillain) return [];
-    // rollSeed triggers intentional re-roll of unlocked locations
     void rollSeed;
     return suggestLocations(activeVillain, LOCATIONS, {
       ownedExpansionIds,
@@ -78,11 +130,50 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
     });
   }, [activeVillain, ownedExpansionIds, poolSize, includeAntiHeroes]);
 
+  const activeHeroNames = useMemo(() => {
+    if (pickedHeroIds.size > 0) {
+      return HEROES.filter((h) => pickedHeroIds.has(h.id)).map((h) => h.name);
+    }
+    return heroPool.map((p) => p.hero.name);
+  }, [pickedHeroIds, heroPool]);
+
+  const matchingEquipment = useMemo(
+    () => findEquipmentForHeroes(activeHeroNames, EQUIPMENT_CARDS),
+    [activeHeroNames],
+  );
+
+  const compatibleTeams = useMemo(() => {
+    const picked = HEROES.filter((h) => pickedHeroIds.has(h.id)).map(
+      (h) => h.name,
+    );
+    return findCompatibleTeamDecks(
+      picked.length > 0 ? picked : heroPool.slice(0, 4).map((p) => p.hero.name),
+      TEAM_DECKS,
+    );
+  }, [pickedHeroIds, heroPool]);
+
+  const petSuggestions = useMemo(() => {
+    if (!activeVillain) return [];
+    return suggestCompanions(activeVillain, PET_COMPANIONS).slice(0, 3);
+  }, [activeVillain]);
+
+  const symbioteSuggestions = useMemo(() => {
+    if (!activeVillain) return [];
+    return suggestCompanions(activeVillain, SYMBIOTE_COMPANIONS).slice(0, 3);
+  }, [activeVillain]);
+
   function handleSelectVillain(id: string) {
     setSelectedVillainId(id);
     setLockedLocationIds(new Set());
     setPickedHeroIds(new Set());
     setRollSeed((s) => s + 1);
+  }
+
+  function handleRandomVillain() {
+    const picked = pickRandomVillain(availableVillains, themeFilter);
+    if (picked) {
+      handleSelectVillain(picked.id);
+    }
   }
 
   function toggleLockLocation(id: string) {
@@ -105,35 +196,64 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
 
   if (!activeVillain) {
     return (
-      <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 p-6 text-center text-amber-200">
+      <div className="rounded-xl border-2 border-amber-500/40 bg-amber-950/30 p-6 text-center text-amber-200">
         Nenhum vilão disponível nas expansões selecionadas. Ative pelo menos uma
-        caixa na aba <strong>Minha Coleção</strong>.
+        caixa na aba <strong>Coleção</strong>.
       </div>
     );
   }
 
   return (
     <div className="grid gap-6 lg:grid-cols-12">
-      {/* Sidebar: Villain Picker */}
+      {/* Sidebar: Villain Picker + Randomizer */}
       <aside className="space-y-4 lg:col-span-4">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-          <div className="mb-3 flex items-center gap-2">
-            <Skull className="h-5 w-5 text-red-500" />
-            <h2 className="font-bold text-white">Escolha o Vilão</h2>
+        <div className="rounded-2xl border-2 border-red-600/40 bg-slate-900/90 p-4 shadow-xl">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Skull className="h-5 w-5 text-red-500" />
+              <h2 className="font-black uppercase tracking-wide text-white">
+                Vilões ({filteredVillains.length})
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={handleRandomVillain}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/50 bg-amber-500 px-3 py-1.5 text-xs font-black uppercase tracking-wide text-slate-950 shadow transition hover:bg-amber-400"
+            >
+              <Shuffle className="h-3.5 w-3.5" />
+              Sortear Vilão
+            </button>
           </div>
 
-          <div className="relative mb-3">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar vilão ou tema..."
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 focus:border-red-500 focus:outline-none"
-            />
+          <div className="mb-3 space-y-2">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar vilão ou tema..."
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 focus:border-red-500 focus:outline-none"
+              />
+            </div>
+
+            <select
+              value={themeFilter}
+              onChange={(e) =>
+                setThemeFilter(e.target.value as ThemeTag | 'all')
+              }
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 focus:border-red-500 focus:outline-none"
+            >
+              <option value="all">Todos os Temas</option>
+              {(Object.keys(THEME_LABELS) as ThemeTag[]).map((tag) => (
+                <option key={tag} value={tag}>
+                  {THEME_LABELS[tag]}
+                </option>
+              ))}
+            </select>
           </div>
 
-          <div className="max-h-[460px] space-y-1.5 overflow-y-auto pr-1">
+          <div className="max-h-[540px] space-y-2 overflow-y-auto pr-1">
             {filteredVillains.map((villain) => {
               const isSelected = villain.id === activeVillain.id;
               return (
@@ -141,27 +261,32 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
                   key={villain.id}
                   type="button"
                   onClick={() => handleSelectVillain(villain.id)}
-                  className={`w-full rounded-lg border px-3 py-2 text-left transition ${
+                  className={`flex w-full items-center gap-3 rounded-xl border-2 p-2.5 text-left transition ${
                     isSelected
-                      ? 'border-red-500 bg-red-950/40 text-white'
-                      : 'border-slate-800 bg-slate-950/50 text-slate-300 hover:border-slate-700 hover:bg-slate-800/60'
+                      ? 'border-red-500 bg-gradient-to-r from-red-950/80 to-slate-900 text-white shadow-md'
+                      : 'border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 hover:bg-slate-800/70'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold">{villain.name}</span>
-                    <span className="text-xs text-slate-400">
+                  <Portrait
+                    id={villain.id}
+                    name={villain.name}
+                    variant="villain"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-bold">{villain.name}</div>
+                    <div className="truncate text-[11px] text-slate-400">
                       {expansionMap.get(villain.expansionId)}
-                    </span>
-                  </div>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {villain.themes.map((t) => (
-                      <span
-                        key={t}
-                        className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-300"
-                      >
-                        {THEME_LABELS[t]}
-                      </span>
-                    ))}
+                    </div>
+                    <div className="mt-1 flex flex-wrap gap-1">
+                      {villain.themes.slice(0, 2).map((t) => (
+                        <span
+                          key={t}
+                          className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300"
+                        >
+                          {THEME_LABELS[t]}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </button>
               );
@@ -170,30 +295,43 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
         </div>
       </aside>
 
-      {/* Main Content: Locations + Hero Pool */}
+      {/* Main Content */}
       <div className="space-y-6 lg:col-span-8">
-        {/* Villain Header Banner */}
-        <div className="rounded-xl border border-slate-800 bg-gradient-to-r from-red-950/50 via-slate-900 to-slate-900 p-5">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-red-400">
-                Setup Temático
-              </span>
-              <h2 className="mt-0.5 text-2xl font-extrabold text-white">
-                {activeVillain.name}
-              </h2>
-              <p className="text-sm text-slate-400">
-                Caixa: {expansionMap.get(activeVillain.expansionId)}
-                {activeVillain.comicArcs?.length
-                  ? ` • Arcos: ${activeVillain.comicArcs.join(', ')}`
-                  : ''}
-              </p>
+        {/* Villain Comic Banner */}
+        <div className="rounded-2xl border-2 border-red-500/60 bg-gradient-to-r from-red-950/80 via-slate-900 to-indigo-950/60 p-5 shadow-xl">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              {getCharacterImage(activeVillain.id) ? (
+                <img
+                  src={getCharacterImage(activeVillain.id)!}
+                  alt={activeVillain.name}
+                  className="h-20 w-20 rounded-xl border-2 border-amber-400 object-cover shadow-lg"
+                />
+              ) : (
+                <div className="flex h-20 w-20 items-center justify-center rounded-xl border-2 border-amber-400 bg-red-900 text-2xl font-black text-white">
+                  {activeVillain.name.slice(0, 2)}
+                </div>
+              )}
+              <div>
+                <span className="inline-block rounded bg-red-600 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-white">
+                  Ameaça Selecionada
+                </span>
+                <h2 className="mt-1 text-2xl font-black uppercase tracking-tight text-white">
+                  {activeVillain.name}
+                </h2>
+                <p className="text-sm text-slate-300">
+                  {expansionMap.get(activeVillain.expansionId)}
+                  {activeVillain.comicArcs?.length
+                    ? ` • Arcos: ${activeVillain.comicArcs.join(', ')}`
+                    : ''}
+                </p>
+              </div>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {activeVillain.themes.map((t) => (
                 <span
                   key={t}
-                  className="rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-xs font-medium text-red-300"
+                  className="rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-300"
                 >
                   {THEME_LABELS[t]}
                 </span>
@@ -203,13 +341,13 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
         </div>
 
         {/* 6 Thematic Locations */}
-        <section className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
+        <section className="rounded-2xl border-2 border-amber-500/30 bg-slate-900/80 p-5 shadow-lg">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <MapPin className="h-5 w-5 text-amber-400" />
               <div>
-                <h3 className="font-bold text-white">
-                  6 Locais Temáticos Sugeridos
+                <h3 className="font-black uppercase tracking-wide text-white">
+                  6 Locais Temáticos
                 </h3>
                 <p className="text-xs text-slate-400">
                   Trave os locais que deseja manter e re-role os demais.
@@ -219,7 +357,7 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
             <button
               type="button"
               onClick={() => setRollSeed((s) => s + 1)}
-              className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-3.5 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
+              className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-black uppercase tracking-wide text-slate-950 shadow transition hover:bg-amber-400"
             >
               <Dices className="h-4 w-4" />
               Re-rolar Locais
@@ -232,17 +370,15 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
               return (
                 <div
                   key={location.id}
-                  className={`flex flex-col justify-between rounded-xl border p-3.5 transition ${
+                  className={`flex flex-col justify-between rounded-xl border-2 p-3.5 transition ${
                     isLocked
-                      ? 'border-amber-500/60 bg-amber-950/20'
-                      : 'border-slate-800 bg-slate-950/60'
+                      ? 'border-amber-400 bg-amber-950/30'
+                      : 'border-slate-800 bg-slate-950/70'
                   }`}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <h4 className="font-semibold text-white">
-                        {location.name}
-                      </h4>
+                      <h4 className="font-bold text-white">{location.name}</h4>
                       <button
                         type="button"
                         onClick={() => toggleLockLocation(location.id)}
@@ -263,15 +399,10 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
                     <p className="mt-0.5 text-xs text-slate-400">
                       {expansionMap.get(location.expansionId)}
                     </p>
-                    {location.effect && (
-                      <p className="mt-2 rounded bg-slate-900/90 p-2 text-xs text-slate-300">
-                        {location.effect}
-                      </p>
-                    )}
                   </div>
                   <div className="mt-3 space-y-1 border-t border-slate-800/80 pt-2">
                     {reasons.map((r) => (
-                      <p key={r} className="text-[11px] text-emerald-400">
+                      <p key={r} className="text-[11px] font-medium text-emerald-400">
                         • {r}
                       </p>
                     ))}
@@ -283,18 +414,17 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
         </section>
 
         {/* Thematic Hero Pool */}
-        <section className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
+        <section className="rounded-2xl border-2 border-sky-500/30 bg-slate-900/80 p-5 shadow-lg">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Users className="h-5 w-5 text-sky-400" />
               <div>
-                <h3 className="font-bold text-white">
+                <h3 className="font-black uppercase tracking-wide text-white">
                   Pool de Heróis Temáticos ({heroPool.length} opções)
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Sugestões baseadas nos arcos e afinidades com{' '}
-                  {activeVillain.name}. Clique para marcar seu time da partida (
-                  {pickedHeroIds.size} selecionados).
+                  Clique para marcar seu time ({pickedHeroIds.size} selecionados)
+                  — os Equipamentos e Team Decks abaixo atualizam automaticamente.
                 </p>
               </div>
             </div>
@@ -307,7 +437,7 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
                   onChange={(e) => setIncludeAntiHeroes(e.target.checked)}
                   className="rounded border-slate-700 bg-slate-900 accent-sky-500"
                 />
-                Incluir Anti-Heróis
+                Anti-Heróis
               </label>
 
               <select
@@ -315,11 +445,11 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
                 onChange={(e) => setPoolSize(Number(e.target.value))}
                 className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
               >
-                <option value={6}>Pool: 6 heróis</option>
-                <option value={8}>Pool: 8 heróis</option>
-                <option value={10}>Pool: 10 heróis</option>
-                <option value={12}>Pool: 12 heróis</option>
-                <option value={16}>Pool: 16 heróis</option>
+                <option value={6}>Pool: 6</option>
+                <option value={8}>Pool: 8</option>
+                <option value={10}>Pool: 10</option>
+                <option value={12}>Pool: 12</option>
+                <option value={16}>Pool: 16</option>
               </select>
             </div>
           </div>
@@ -332,33 +462,35 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
                   key={hero.id}
                   type="button"
                   onClick={() => togglePickedHero(hero.id)}
-                  className={`flex items-start justify-between gap-3 rounded-xl border p-3 text-left transition ${
+                  className={`flex items-center justify-between gap-3 rounded-xl border-2 p-2.5 text-left transition ${
                     picked
-                      ? 'border-sky-500 bg-sky-950/30'
+                      ? 'border-sky-400 bg-sky-950/40 shadow-md'
                       : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'
                   }`}
                 >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-white">
-                        {hero.name}
-                      </span>
-                      {hero.isAntiHero && (
-                        <span className="rounded bg-purple-500/20 px-1.5 py-0.5 text-[10px] font-medium text-purple-300">
-                          Anti-Herói
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Portrait id={hero.id} name={hero.name} variant="hero" />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="truncate font-bold text-white">
+                          {hero.name}
                         </span>
-                      )}
+                        {hero.isAntiHero && (
+                          <span className="shrink-0 rounded bg-purple-500/20 px-1.5 py-0.5 text-[10px] font-bold text-purple-300">
+                            Anti-Herói
+                          </span>
+                        )}
+                      </div>
+                      <p className="truncate text-[11px] text-slate-400">
+                        {expansionMap.get(hero.expansionId)}
+                      </p>
+                      <p className="mt-0.5 truncate text-[11px] text-sky-300">
+                        {reasons[0]}
+                      </p>
                     </div>
-                    <p className="text-xs text-slate-400">
-                      {expansionMap.get(hero.expansionId)} •{' '}
-                      {hero.affiliations.join(', ')}
-                    </p>
-                    <p className="mt-1 text-[11px] text-sky-300">
-                      {reasons[0]}
-                    </p>
                   </div>
                   <CheckCircle2
-                    className={`mt-0.5 h-5 w-5 shrink-0 ${
+                    className={`h-5 w-5 shrink-0 ${
                       picked ? 'text-sky-400' : 'text-slate-700'
                     }`}
                   />
@@ -367,6 +499,103 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
             })}
           </div>
         </section>
+
+        {/* Equipment, Team Decks & Companions */}
+        <div className="grid gap-6 md:grid-cols-2">
+          {/* Equipment */}
+          <section className="rounded-2xl border-2 border-emerald-500/30 bg-slate-900/80 p-4">
+            <div className="mb-3 flex items-center gap-2">
+              <Wrench className="h-4 w-4 text-emerald-400" />
+              <h3 className="text-sm font-black uppercase tracking-wide text-white">
+                Equipamentos Compatíveis ({matchingEquipment.length})
+              </h3>
+            </div>
+            {matchingEquipment.length === 0 ? (
+              <p className="text-xs text-slate-400">
+                Nenhum equipamento específico para os heróis atuais.
+              </p>
+            ) : (
+              <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
+                {matchingEquipment.map((eq) => (
+                  <div
+                    key={eq.id}
+                    className="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5 text-xs"
+                  >
+                    <div className="flex items-center justify-between font-bold text-emerald-300">
+                      <span>{eq.name}</span>
+                      <span className="text-[11px] text-slate-400">
+                        {eq.owner}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-slate-300">{eq.front}</p>
+                    <p className="mt-1 text-[11px] text-amber-300/90">
+                      {eq.back}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Team Decks & Companions */}
+          <section className="space-y-4 rounded-2xl border-2 border-purple-500/30 bg-slate-900/80 p-4">
+            <div>
+              <div className="mb-2 flex items-center gap-2">
+                <ShieldAlert className="h-4 w-4 text-purple-400" />
+                <h3 className="text-sm font-black uppercase tracking-wide text-white">
+                  Team Decks Sugeridos
+                </h3>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {compatibleTeams.slice(0, 6).map((team) => (
+                  <span
+                    key={team.id}
+                    className="rounded-lg border border-purple-500/30 bg-purple-950/40 px-2.5 py-1 text-xs font-semibold text-purple-200"
+                  >
+                    {team.name} ({team.cardCount})
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="border-t border-slate-800 pt-3">
+              <div className="mb-2 flex items-center gap-2">
+                <PawPrint className="h-4 w-4 text-amber-400" />
+                <h3 className="text-sm font-black uppercase tracking-wide text-white">
+                  Pets & Simbiontes Temáticos
+                </h3>
+              </div>
+              <div className="space-y-1.5 text-xs">
+                {petSuggestions.map(({ companion }) => (
+                  <div
+                    key={companion.id}
+                    className="rounded-lg border border-slate-800 bg-slate-950/70 px-2.5 py-1.5"
+                  >
+                    <span className="font-bold text-amber-300">
+                      Pet: {companion.name}
+                    </span>{' '}
+                    <span className="text-slate-400">
+                      — {companion.cards.map((c) => c.name).join(', ')}
+                    </span>
+                  </div>
+                ))}
+                {symbioteSuggestions.map(({ companion }) => (
+                  <div
+                    key={companion.id}
+                    className="rounded-lg border border-slate-800 bg-slate-950/70 px-2.5 py-1.5"
+                  >
+                    <span className="font-bold text-rose-300">
+                      Simbionte: {companion.name}
+                    </span>{' '}
+                    <span className="text-slate-400">
+                      — {companion.cards.map((c) => c.name).join(', ')}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );

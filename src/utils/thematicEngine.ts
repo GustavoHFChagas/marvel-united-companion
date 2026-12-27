@@ -4,8 +4,12 @@ import {
   LocationItem,
   LocationSuggestion,
   THEME_LABELS,
+  ThemeTag,
   Villain,
 } from '../types/marvel';
+import { EquipmentCard } from '../data/equipment';
+import { TeamDeck } from '../data/teams';
+import { Companion } from '../data/companions';
 
 export interface SuggestLocationsOptions {
   ownedExpansionIds: Set<string>;
@@ -146,4 +150,70 @@ export function suggestHeroPool(
   });
 
   return scored.sort((a, b) => b.score - a.score).slice(0, poolSize);
+}
+
+/**
+ * Picks a random villain from the available list, optionally filtered by ThemeTag.
+ */
+export function pickRandomVillain(
+  availableVillains: Villain[],
+  themeFilter?: ThemeTag | 'all',
+): Villain | null {
+  const pool =
+    themeFilter && themeFilter !== 'all'
+      ? availableVillains.filter((v) => v.themes.includes(themeFilter))
+      : availableVillains;
+  if (pool.length === 0) return null;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+/**
+ * Finds Team Decks compatible with all selected hero names (excluding wildcard-only unless needed, sorted by specificity).
+ */
+export function findCompatibleTeamDecks(
+  selectedHeroNames: string[],
+  allTeams: TeamDeck[],
+): TeamDeck[] {
+  if (selectedHeroNames.length === 0) return [];
+  const normalized = selectedHeroNames.map((n) => n.toLowerCase());
+  return allTeams
+    .filter((team) => {
+      if (team.members.includes('*')) return true;
+      const memberSet = new Set(team.members.map((m) => m.toLowerCase()));
+      return normalized.every((heroName) => memberSet.has(heroName));
+    })
+    .sort((a, b) => {
+      if (a.members.includes('*')) return 1;
+      if (b.members.includes('*')) return -1;
+      return a.members.length - b.members.length;
+    });
+}
+
+/**
+ * Finds Equipment cards belonging to any of the provided hero names.
+ */
+export function findEquipmentForHeroes(
+  heroNames: string[],
+  allEquipment: EquipmentCard[],
+): EquipmentCard[] {
+  if (heroNames.length === 0) return [];
+  const nameSet = new Set(heroNames.map((n) => n.toLowerCase()));
+  return allEquipment.filter((eq) => nameSet.has(eq.owner.toLowerCase()));
+}
+
+/**
+ * Ranks Pet or Symbiote companions by thematic overlap with the villain.
+ */
+export function suggestCompanions(
+  villain: Villain,
+  companions: Companion[],
+): Array<{ companion: Companion; score: number }> {
+  return companions
+    .map((companion) => {
+      const matches = companion.themes.filter((t) =>
+        villain.themes.includes(t),
+      ).length;
+      return { companion, score: matches * 20 };
+    })
+    .sort((a, b) => b.score - a.score);
 }
