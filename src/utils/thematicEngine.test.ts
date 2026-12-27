@@ -3,7 +3,15 @@ import { EXPANSIONS } from '../data/expansions';
 import { HEROES } from '../data/heroes';
 import { LOCATIONS } from '../data/locations';
 import { VILLAINS } from '../data/villains';
-import { suggestHeroPool, suggestLocations } from './thematicEngine';
+import { EQUIPMENT_CARDS } from '../data/equipment';
+import { TEAM_DECKS } from '../data/teams';
+import {
+  findCompatibleTeamDecks,
+  findEquipmentForHeroes,
+  pickRandomVillain,
+  suggestHeroPool,
+  suggestLocations,
+} from './thematicEngine';
 
 const ALL_EXPANSIONS = new Set(EXPANSIONS.map((e) => e.id));
 
@@ -77,5 +85,26 @@ describe('thematicEngine', () => {
     const topIds = pool.slice(0, 4).map((p) => p.hero.id);
     expect(topIds).toContain('spider-man');
     expect(topIds).toContain('miles-morales');
+  });
+
+  it('finds compatible team decks and equipment for selected heroes', () => {
+    const teams = findCompatibleTeamDecks(
+      ['Captain America', 'Iron Man', 'Thor'],
+      TEAM_DECKS,
+    );
+    expect(teams.some((t) => t.name === 'Avengers')).toBe(true);
+
+    const gear = findEquipmentForHeroes(
+      ['Captain America', 'Iron Man'],
+      EQUIPMENT_CARDS,
+    );
+    expect(gear.some((g) => g.name === "Captain America's Shield")).toBe(true);
+    expect(gear.some((g) => g.name === 'Omnibeam')).toBe(true);
+  });
+
+  it('randomizes villains with optional theme filtering', () => {
+    const cosmic = pickRandomVillain(VILLAINS, 'cosmic');
+    expect(cosmic).not.toBeNull();
+    expect(cosmic!.themes).toContain('cosmic');
   });
 });

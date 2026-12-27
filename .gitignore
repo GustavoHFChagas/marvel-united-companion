@@ -16,3 +16,6 @@ dist-ssr
 !.vscode/extensions.json
 .idea
 .DS_Store
+
+# Raw uploaded reference photos (extracted into src/data/)
+Marvel united fotos/
