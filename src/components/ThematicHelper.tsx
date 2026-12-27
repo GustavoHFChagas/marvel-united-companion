@@ -21,7 +21,11 @@ import { EQUIPMENT_CARDS } from '../data/equipment';
 import { TEAM_DECKS } from '../data/teams';
 import { PET_COMPANIONS, SYMBIOTE_COMPANIONS } from '../data/companions';
 import { CHALLENGES, REFERENCE_CARDS } from '../data/gauntletsAndChallenges';
-import { getHeroBggStat, getVillainBggStat } from '../data/bggStats';
+import {
+  BUILD_BADGE_META,
+  getHeroBggStat,
+  getVillainBggStat,
+} from '../data/bggStats';
 import { THEME_LABELS, ThemeTag } from '../types/marvel';
 import { getCharacterImage } from '../utils/imageHelper';
 import { ActionText, THEME_ICONS } from './ActionText';
@@ -593,6 +597,18 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
                       </p>
                       {hStats && (
                         <div className="mt-1 flex flex-wrap gap-1 text-[9px] font-bold">
+                          {hStats.tier && (
+                            <span className="rounded bg-slate-800 px-1 py-0.5 text-amber-300">
+                              Tier {hStats.tier}
+                            </span>
+                          )}
+                          {hStats.build && (
+                            <span
+                              className={`rounded px-1 py-0.5 ${BUILD_BADGE_META[hStats.build].color}`}
+                            >
+                              {BUILD_BADGE_META[hStats.build].icon} {hStats.build}
+                            </span>
+                          )}
                           {hStats.hasEquipment && (
                             <span className="rounded bg-emerald-500/20 px-1 py-0.5 text-emerald-300">
                               🛠 Equip
