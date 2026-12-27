@@ -32,6 +32,7 @@ import { LOCATIONS } from '../data/locations';
 import { HEROES } from '../data/heroes';
 import { VILLAINS } from '../data/villains';
 import { getCharacterImage } from '../utils/imageHelper';
+import { getVillainBggStat } from '../data/bggStats';
 import { suggestHeroPool, suggestLocations } from '../utils/thematicEngine';
 import {
   SECTION_GRAPHS,
@@ -769,6 +770,12 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
                             <div className="mt-1 inline-flex items-center gap-1 rounded bg-red-500/20 px-1.5 py-0.5 text-[10px] font-bold text-red-300">
                               <AlertTriangle className="h-3 w-3" />
                               {node.challenge}
+                            </div>
+                          )}
+
+                          {node.villainId && getVillainBggStat(node.villainId) && (
+                            <div className="mt-1 text-[10px] font-bold text-slate-400">
+                              Diff {'★'.repeat(getVillainBggStat(node.villainId)!.difficulty)} • H:{getVillainBggStat(node.villainId)!.h} O:{getVillainBggStat(node.villainId)!.o}
                             </div>
                           )}
 
