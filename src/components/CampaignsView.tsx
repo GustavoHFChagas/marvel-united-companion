@@ -1,0 +1,571 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  BookOpen,
+  Swords,
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
+  MapPin,
+  Dices,
+  Sparkles,
+  RotateCcw,
+} from 'lucide-react';
+import { OFFICIAL_CAMPAIGNS } from '../data/campaigns';
+import {
+  CHALLENGES,
+  GAUNTLET_MODES,
+  REFERENCE_CARDS,
+} from '../data/gauntletsAndChallenges';
+import { LOCATIONS } from '../data/locations';
+import { VILLAINS } from '../data/villains';
+import { suggestLocations } from '../utils/thematicEngine';
+
+interface CampaignsViewProps {
+  ownedExpansionIds: Set<string>;
+}
+
+type SubTab = 'official' | 'gauntlets' | 'challenges';
+
+interface CampaignProgress {
+  activeGameIndex: number;
+  revealedEvents: string[];
+  removedHeroes: string[];
+  completedGames: string[];
+}
+
+const STORAGE_KEY = 'mu-helper-campaigns-v1';
+
+function loadAllProgress(): Record<string, CampaignProgress> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, CampaignProgress>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
+  const [subTab, setSubTab] = useState<SubTab>('official');
+  const [selectedCampaignId, setSelectedCampaignId] = useState(
+    OFFICIAL_CAMPAIGNS[0].id,
+  );
+  const [progressMap, setProgressMap] = useState<
+    Record<string, CampaignProgress>
+  >(loadAllProgress);
+  const [locSeed, setLocSeed] = useState(0);
+  const [refFilter, setRefFilter] = useState<
+    'all' | 'complication' | 'training' | 'battle-plan'
+  >('all');
+  const [drawnComplications, setDrawnComplications] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progressMap));
+    } catch {
+      // ignore
+    }
+  }, [progressMap]);
+
+  const campaign =
+    OFFICIAL_CAMPAIGNS.find((c) => c.id === selectedCampaignId) ??
+    OFFICIAL_CAMPAIGNS[0];
+
+  const progress: CampaignProgress = progressMap[campaign.id] ?? {
+    activeGameIndex: 0,
+    revealedEvents: [],
+    removedHeroes: [],
+    completedGames: [],
+  };
+
+  const activeGame =
+    campaign.games[progress.activeGameIndex] ?? campaign.games[0];
+
+  const suggestedLocations = useMemo(() => {
+    void locSeed;
+    if (!activeGame?.villainId) return [];
+    const villain = VILLAINS.find((v) => v.id === activeGame.villainId);
+    if (!villain) return [];
+    return suggestLocations(villain, LOCATIONS, {
+      ownedExpansionIds,
+      count: 6,
+      jitter: 12,
+    });
+  }, [activeGame, ownedExpansionIds, locSeed]);
+
+  function updateProgress(patch: Partial<CampaignProgress>) {
+    setProgressMap((prev) => ({
+      ...prev,
+      [campaign.id]: { ...progress, ...patch },
+    }));
+  }
+
+  function toggleEvent(eventId: string) {
+    const exists = progress.revealedEvents.includes(eventId);
+    updateProgress({
+      revealedEvents: exists
+        ? progress.revealedEvents.filter((e) => e !== eventId)
+        : [...progress.revealedEvents, eventId],
+    });
+  }
+
+  function toggleCompletedGame(gameId: string) {
+    const exists = progress.completedGames.includes(gameId);
+    updateProgress({
+      completedGames: exists
+        ? progress.completedGames.filter((g) => g !== gameId)
+        : [...progress.completedGames, gameId],
+    });
+  }
+
+  function toggleRemovedHero(heroName: string) {
+    const exists = progress.removedHeroes.includes(heroName);
+    updateProgress({
+      removedHeroes: exists
+        ? progress.removedHeroes.filter((h) => h !== heroName)
+        : [...progress.removedHeroes, heroName],
+    });
+  }
+
+  function drawFourComplications() {
+    const pool = REFERENCE_CARDS.filter((c) => c.category === 'complication');
+    const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 4);
+    setDrawnComplications(shuffled.map((c) => c.id));
+  }
+
+  const filteredRefCards = REFERENCE_CARDS.filter(
+    (c) => refFilter === 'all' || c.category === refFilter,
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* Sub-navigation */}
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setSubTab('official')}
+          className={`inline-flex items-center gap-2 rounded-xl border-2 px-4 py-2 text-sm font-black uppercase tracking-wide transition ${
+            subTab === 'official'
+              ? 'border-amber-400 bg-amber-500 text-slate-950'
+              : 'border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700'
+          }`}
+        >
+          <BookOpen className="h-4 w-4" />
+          8 Campanhas Oficiais
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('gauntlets')}
+          className={`inline-flex items-center gap-2 rounded-xl border-2 px-4 py-2 text-sm font-black uppercase tracking-wide transition ${
+            subTab === 'gauntlets'
+              ? 'border-amber-400 bg-amber-500 text-slate-950'
+              : 'border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700'
+          }`}
+        >
+          <Swords className="h-4 w-4" />7 Modos Especiais / Gauntlets
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('challenges')}
+          className={`inline-flex items-center gap-2 rounded-xl border-2 px-4 py-2 text-sm font-black uppercase tracking-wide transition ${
+            subTab === 'challenges'
+              ? 'border-amber-400 bg-amber-500 text-slate-950'
+              : 'border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700'
+          }`}
+        >
+          <AlertTriangle className="h-4 w-4" />
+          Desafios, Training & Solo
+        </button>
+      </div>
+
+      {/* TAB 1: Official Campaign Decks */}
+      {subTab === 'official' && (
+        <div className="grid gap-6 lg:grid-cols-12">
+          <aside className="space-y-2 lg:col-span-4">
+            <div className="rounded-2xl border-2 border-slate-800 bg-slate-900/80 p-4">
+              <h2 className="mb-3 font-black uppercase tracking-wide text-white">
+                Campaign Decks
+              </h2>
+              <div className="space-y-2">
+                {OFFICIAL_CAMPAIGNS.map((c) => {
+                  const p = progressMap[c.id];
+                  const done = p?.completedGames.length ?? 0;
+                  const active = c.id === campaign.id;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setSelectedCampaignId(c.id)}
+                      className={`w-full rounded-xl border-2 p-3 text-left transition ${
+                        active
+                          ? 'border-amber-400 bg-amber-950/30 text-white'
+                          : 'border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold">{c.name}</span>
+                        <span className="rounded bg-slate-800 px-2 py-0.5 text-[11px] font-bold text-amber-300">
+                          {done}/{c.games.length}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-slate-400">
+                        {c.totalGames} jogos • {c.events.length} eventos
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </aside>
+
+          <div className="space-y-6 lg:col-span-8">
+            {/* Campaign Header */}
+            <div className="rounded-2xl border-2 border-amber-500/40 bg-gradient-to-r from-amber-950/40 via-slate-900 to-slate-900 p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-2xl font-black uppercase text-white">
+                    {campaign.name}
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Caixas usadas: {campaign.requiredBoxes.join(', ')}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateProgress({
+                      activeGameIndex: 0,
+                      revealedEvents: [],
+                      removedHeroes: [],
+                      completedGames: [],
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Resetar Campanha
+                </button>
+              </div>
+
+              {/* Game Stepper */}
+              <div className="mt-4 flex flex-wrap gap-2">
+                {campaign.games.map((g, idx) => {
+                  const isCurrent = idx === progress.activeGameIndex;
+                  const isDone = progress.completedGames.includes(g.id);
+                  return (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => updateProgress({ activeGameIndex: idx })}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition ${
+                        isCurrent
+                          ? 'border-amber-400 bg-amber-500 text-slate-950'
+                          : isDone
+                            ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-300'
+                            : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-600'
+                      }`}
+                    >
+                      {isDone && <CheckCircle2 className="h-3.5 w-3.5" />}
+                      {g.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Active Game Card */}
+            <div className="rounded-2xl border-2 border-red-500/40 bg-slate-900/80 p-5 space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <span className="text-xs font-black uppercase tracking-wider text-amber-400">
+                    {activeGame.label} {activeGame.modeNote ? `• ${activeGame.modeNote}` : ''}
+                  </span>
+                  <h3 className="text-xl font-black text-white">
+                    {activeGame.title} — vs {activeGame.villain}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => toggleCompletedGame(activeGame.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                    progress.completedGames.includes(activeGame.id)
+                      ? 'bg-emerald-600 text-white'
+                      : 'border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                  }`}
+                >
+                  <CheckCircle2 className="h-4 w-4" />
+                  {progress.completedGames.includes(activeGame.id)
+                    ? 'Jogo Concluído'
+                    : 'Marcar Concluído'}
+                </button>
+              </div>
+
+              <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs text-slate-300">
+                <strong className="text-sky-300">Roster:</strong>{' '}
+                {activeGame.rosterNote}
+                {activeGame.mandatoryHeroes && (
+                  <p className="mt-1 text-amber-300">
+                    Obrigatórios: {activeGame.mandatoryHeroes.join(', ')}
+                  </p>
+                )}
+              </div>
+
+              {activeGame.specialSetup.length > 0 && (
+                <div>
+                  <h4 className="mb-1.5 text-xs font-black uppercase text-slate-400">
+                    Special Setup
+                  </h4>
+                  <ul className="space-y-1 text-xs text-slate-200">
+                    {activeGame.specialSetup.map((s) => (
+                      <li key={s}>• {s}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div>
+                <h4 className="mb-1.5 text-xs font-black uppercase text-slate-400">
+                  Triggers & Outcomes
+                </h4>
+                <ul className="space-y-1 text-xs text-emerald-300">
+                  {activeGame.outcomes.map((o) => (
+                    <li key={o}>• {o}</li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Integrated Thematic Locations for this Scenario */}
+              {suggestedLocations.length > 0 && (
+                <div className="border-t border-slate-800 pt-4">
+                  <div className="mb-2 flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-xs font-black uppercase text-amber-300">
+                      <MapPin className="h-4 w-4" />6 Locais Temáticos Sugeridos
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setLocSeed((s) => s + 1)}
+                      className="inline-flex items-center gap-1 rounded bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-amber-300 hover:bg-slate-700"
+                    >
+                      <Dices className="h-3.5 w-3.5" />
+                      Re-rolar
+                    </button>
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    {suggestedLocations.map(({ location }) => (
+                      <div
+                        key={location.id}
+                        className="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs font-semibold text-slate-200"
+                      >
+                        {location.name}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Starting Roster Tracker */}
+            <div className="rounded-2xl border-2 border-slate-800 bg-slate-900/80 p-5">
+              <h3 className="mb-2 text-sm font-black uppercase text-white">
+                Controle do Roster Inicial (clique para marcar removido/KO)
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {campaign.startingRoster.map((hero) => {
+                  const removed = progress.removedHeroes.includes(hero);
+                  return (
+                    <button
+                      key={hero}
+                      type="button"
+                      onClick={() => toggleRemovedHero(hero)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                        removed
+                          ? 'border-red-500/40 bg-red-950/40 text-red-300 line-through'
+                          : 'border-emerald-500/30 bg-emerald-950/30 text-emerald-200'
+                      }`}
+                    >
+                      {removed && <XCircle className="h-3.5 w-3.5" />}
+                      {hero}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Campaign Events */}
+            <div className="rounded-2xl border-2 border-slate-800 bg-slate-900/80 p-5">
+              <h3 className="mb-3 text-sm font-black uppercase text-white">
+                Campaign Events ({progress.revealedEvents.length}/
+                {campaign.events.length} revelados)
+              </h3>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {campaign.events.map((ev) => {
+                  const revealed = progress.revealedEvents.includes(ev.id);
+                  return (
+                    <button
+                      key={ev.id}
+                      type="button"
+                      onClick={() => toggleEvent(ev.id)}
+                      className={`rounded-xl border-2 p-3 text-left transition ${
+                        revealed
+                          ? 'border-amber-400 bg-amber-950/30'
+                          : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-black text-amber-400">
+                          {ev.id} — {ev.title}
+                        </span>
+                        <span className="text-[10px] font-bold uppercase text-slate-400">
+                          {revealed ? 'Revelado' : 'Oculto'}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-300">{ev.effect}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: 7 Gauntlets / Big Box Modes */}
+      {subTab === 'gauntlets' && (
+        <div className="grid gap-4 md:grid-cols-2">
+          {GAUNTLET_MODES.map((g) => (
+            <div
+              key={g.id}
+              className="rounded-2xl border-2 border-slate-800 bg-slate-900/80 p-5 shadow-lg"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-black text-white">{g.name}</h3>
+                <span className="rounded bg-red-600 px-2 py-0.5 text-[10px] font-black text-white">
+                  {g.season}
+                </span>
+              </div>
+              <p className="mt-2 text-xs text-slate-300">{g.summary}</p>
+              <div className="mt-3">
+                <h4 className="text-[11px] font-black uppercase text-amber-400">
+                  Etapas
+                </h4>
+                <ul className="mt-1 space-y-1 text-xs text-slate-200">
+                  {g.stages.map((s) => (
+                    <li key={s}>• {s}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="mt-3 border-t border-slate-800 pt-2">
+                <h4 className="text-[11px] font-black uppercase text-sky-400">
+                  Regras Especiais
+                </h4>
+                <ul className="mt-1 space-y-1 text-xs text-slate-300">
+                  {g.specialRules.map((r) => (
+                    <li key={r}>• {r}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* TAB 3: Challenges & Reference Cards */}
+      {subTab === 'challenges' && (
+        <div className="space-y-6">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {CHALLENGES.map((ch) => (
+              <div
+                key={ch.id}
+                className="rounded-xl border border-slate-800 bg-slate-900/80 p-4"
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold text-white">{ch.name}</h3>
+                  <span className="text-[10px] font-bold text-amber-300">
+                    {ch.players}P
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400">{ch.source}</p>
+                <p className="mt-2 text-xs text-sky-300">
+                  <strong>Setup:</strong> {ch.setup}
+                </p>
+                <p className="mt-1 text-xs text-slate-300">{ch.rules}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-2xl border-2 border-slate-800 bg-slate-900/80 p-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-amber-400" />
+                <h3 className="font-black uppercase text-white">
+                  Complications, Danger Room Training & Battle Plan Cards
+                </h3>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={drawFourComplications}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-black text-slate-950 hover:bg-amber-400"
+                >
+                  <Dices className="h-3.5 w-3.5" />
+                  Sortear 4 Complications
+                </button>
+                <select
+                  value={refFilter}
+                  onChange={(e) =>
+                    setRefFilter(e.target.value as typeof refFilter)
+                  }
+                  className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200"
+                >
+                  <option value="all">Todas ({REFERENCE_CARDS.length})</option>
+                  <option value="complication">Complications (12)</option>
+                  <option value="training">Danger Room Training (12)</option>
+                  <option value="battle-plan">Commander Solo Battle Plan (12)</option>
+                </select>
+              </div>
+            </div>
+
+            {drawnComplications.length > 0 && (
+              <div className="mb-4 rounded-xl border border-amber-500/40 bg-amber-950/30 p-3">
+                <p className="mb-1 text-xs font-black uppercase text-amber-300">
+                  4 Complications Sorteadas para o Master Plan:
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {drawnComplications.map((id) => {
+                    const card = REFERENCE_CARDS.find((c) => c.id === id);
+                    return card ? (
+                      <span
+                        key={id}
+                        className="rounded bg-slate-950 px-2.5 py-1 text-xs font-bold text-amber-200"
+                      >
+                        {card.name}
+                      </span>
+                    ) : null;
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredRefCards.map((card) => (
+                <div
+                  key={card.id}
+                  className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 text-xs"
+                >
+                  <div className="flex items-center justify-between font-bold text-white">
+                    <span>{card.name}</span>
+                    {card.tag && (
+                      <span className="text-[10px] text-amber-300">
+                        {card.tag}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-slate-300">{card.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
