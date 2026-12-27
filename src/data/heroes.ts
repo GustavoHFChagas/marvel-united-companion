@@ -89,4 +89,5 @@ export const HEROES: Hero[] = [
   { id: 'hero-elsa-bloodstone', name: 'Elsa Bloodstone', expansionId: 's3-witchinghour', themes: ['mystic'], affiliations: ['Midnight Sons'] },
   { id: 'hero-ghost-rider', name: 'Ghost Rider', expansionId: 's3-promos', themes: ['mystic', 'nyc-street'], affiliations: ['Midnight Sons', 'Avengers'] },
   { id: 'hero-moon-knight', name: 'Moon Knight', expansionId: 's3-promos', themes: ['nyc-street', 'mystic'], affiliations: ['Midnight Sons'] },
+  { id: 'hero-hybrid', name: 'Hybrid (Symbiote Companions)', expansionId: 's3-symbiote-deck', themes: ['spider-verse', 'nyc-street'], affiliations: ['Symbiotes'], isAntiHero: true },
 ];

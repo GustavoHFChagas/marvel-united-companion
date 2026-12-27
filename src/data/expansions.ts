@@ -37,4 +37,5 @@ export const EXPANSIONS: Expansion[] = [
   { id: 's3-wwh', name: 'World War Hulk', season: 'S3', type: 'ks-box' },
   { id: 's3-carnage', name: 'Maximum Carnage', season: 'S3', type: 'ks-box' },
   { id: 's3-promos', name: 'Multiverse Stretch Goals', season: 'S3', type: 'ks-promo' },
+  { id: 's3-symbiote-deck', name: 'Symbiote Companions Deck (SDCC Promo)', season: 'S3', type: 'ks-promo' },
 ];
