@@ -33,6 +33,17 @@ import { HEROES } from '../data/heroes';
 import { VILLAINS } from '../data/villains';
 import { getCharacterImage } from '../utils/imageHelper';
 import { suggestHeroPool, suggestLocations } from '../utils/thematicEngine';
+import {
+  SECTION_GRAPHS,
+  buildFallbackSectionGraph,
+  GraphNode,
+} from '../data/megaverseGraph';
+import {
+  applyGateUnlock,
+  applyNodeRewards,
+  computeReachableNodeIds,
+} from '../utils/megaverseEngine';
+import { MegaverseGraphBoard } from './MegaverseGraphBoard';
 
 interface MegaverseViewProps {
   ownedExpansionIds: Set<string>;
@@ -104,6 +115,22 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
   const completedSet = useMemo(
     () => new Set(save.completedBtns),
     [save.completedBtns],
+  );
+
+  const activeGraph = useMemo(
+    () =>
+      SECTION_GRAPHS[activeSection.id] ??
+      buildFallbackSectionGraph(
+        activeSection.id,
+        activeSection.villains,
+        activeSection.unlocks,
+      ),
+    [activeSection],
+  );
+
+  const reachableIds = useMemo(
+    () => computeReachableNodeIds(activeGraph, completedSet),
+    [activeGraph, completedSet],
   );
 
   const defeatedVillainsList = useMemo(() => {
@@ -192,6 +219,7 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
 
   function recordBattleVictory() {
     if (!selectedNode) return;
+    const graphNode = activeGraph.nodes.find((n) => n.id === selectedNode.id);
     setSave((prev) => {
       const nextHeroes = { ...prev.heroes };
       // Decrement cooldown on resting heroes, then apply cooldown=2 to battle heroes
@@ -202,17 +230,30 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
           nextHeroes[k] = { ...h, cooldown: Math.max(0, h.cooldown - 1) };
         }
       }
+      const updated = { ...prev, heroes: nextHeroes };
+      if (graphNode) {
+        return applyNodeRewards(graphNode, updated);
+      }
       const nextCompleted = prev.completedBtns.includes(selectedNode.id)
         ? prev.completedBtns
         : [...prev.completedBtns, selectedNode.id];
-
-      return {
-        ...prev,
-        heroes: nextHeroes,
-        completedBtns: nextCompleted,
-      };
+      return { ...updated, completedBtns: nextCompleted };
     });
     setBattleHeroKeys([]);
+  }
+
+  function handlePayGate(node: GraphNode) {
+    setSave((prev) => applyGateUnlock(node, prev));
+  }
+
+  function handleClaimHeroOrUnlock(node: GraphNode) {
+    setSave((prev) => {
+      const next = applyNodeRewards(node, prev);
+      if (node.type === 'unlock' && !next.misc.includes(node.label)) {
+        return { ...next, misc: [...next.misc, node.label] };
+      }
+      return next;
+    });
   }
 
   function recordBattleDefeat() {
@@ -661,6 +702,23 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
                     ))}
                   </div>
                 </div>
+              </div>
+
+              <div className="mb-2">
+                <MegaverseGraphBoard
+                  graph={activeGraph}
+                  save={save}
+                  reachableIds={reachableIds}
+                  selectedNodeId={selectedNode?.id}
+                  onSelectVillainNode={(node) => {
+                    const matched = activeSection.villains.find(
+                      (v) => v.id === node.id,
+                    );
+                    if (matched) setSelectedNode(matched);
+                  }}
+                  onPayGate={handlePayGate}
+                  onClaimHeroOrUnlock={handleClaimHeroOrUnlock}
+                />
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
