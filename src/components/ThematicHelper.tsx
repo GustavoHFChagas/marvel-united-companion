@@ -20,6 +20,7 @@ import { VILLAINS } from '../data/villains';
 import { EQUIPMENT_CARDS } from '../data/equipment';
 import { TEAM_DECKS } from '../data/teams';
 import { PET_COMPANIONS, SYMBIOTE_COMPANIONS } from '../data/companions';
+import { CHALLENGES, REFERENCE_CARDS } from '../data/gauntletsAndChallenges';
 import { THEME_LABELS, ThemeTag } from '../types/marvel';
 import { getCharacterImage } from '../utils/imageHelper';
 import { ActionText, THEME_ICONS } from './ActionText';
@@ -85,6 +86,7 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
     new Set(),
   );
   const [rollSeed, setRollSeed] = useState(0);
+  const [modSeed, setModSeed] = useState(0);
   const [poolSize, setPoolSize] = useState(10);
   const [includeAntiHeroes, setIncludeAntiHeroes] = useState(true);
   const [pickedHeroIds, setPickedHeroIds] = useState<Set<string>>(new Set());
@@ -162,6 +164,23 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
     if (!activeVillain) return [];
     return suggestCompanions(activeVillain, SYMBIOTE_COMPANIONS).slice(0, 3);
   }, [activeVillain]);
+
+  const randomModifiers = useMemo(() => {
+    void modSeed;
+    const trainingCards = REFERENCE_CARDS.filter(
+      (c) => c.category === 'training',
+    );
+    const battlePlanCards = REFERENCE_CARDS.filter(
+      (c) => c.category === 'battle-plan',
+    );
+    const challenge =
+      CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)];
+    const training =
+      trainingCards[Math.floor(Math.random() * trainingCards.length)];
+    const battlePlan =
+      battlePlanCards[Math.floor(Math.random() * battlePlanCards.length)];
+    return { challenge, training, battlePlan };
+  }, [modSeed, activeVillain]);
 
   function handleSelectVillain(id: string) {
     setSelectedVillainId(id);
@@ -600,6 +619,74 @@ export function ThematicHelper({ ownedExpansionIds }: ThematicHelperProps) {
             </div>
           </section>
         </div>
+
+        {/* Random Challenge, Training & Commander Solo Suggestions */}
+        <section className="rounded-2xl border-2 border-amber-500/30 bg-slate-900/80 p-5 shadow-lg">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Dices className="h-5 w-5 text-amber-400" />
+              <div>
+                <h3 className="text-sm font-black uppercase tracking-wide text-white">
+                  Modificadores Aleatórios (Desafio, Training &amp; Solo)
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Sugestões sorteadas para variar sua partida contra{' '}
+                  {activeVillain.name}.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setModSeed((s) => s + 1)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-black uppercase text-slate-950 hover:bg-amber-400"
+            >
+              <Dices className="h-3.5 w-3.5" />
+              Sortear Modificadores
+            </button>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-3">
+            <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs">
+              <span className="text-[10px] font-black uppercase text-red-400">
+                Desafio Sugerido
+              </span>
+              <h4 className="mt-0.5 font-bold text-white">
+                {randomModifiers.challenge.name}
+              </h4>
+              <p className="mt-1 text-slate-300">
+                <ActionText text={randomModifiers.challenge.setup} />
+              </p>
+              <p className="mt-1 text-[11px] text-slate-400">
+                <ActionText text={randomModifiers.challenge.rules} />
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs">
+              <span className="text-[10px] font-black uppercase text-amber-400">
+                Danger Room Training
+              </span>
+              <h4 className="mt-0.5 font-bold text-white">
+                {randomModifiers.training.name} ({randomModifiers.training.tag})
+              </h4>
+              <p className="mt-1 text-slate-300">
+                <ActionText text={randomModifiers.training.text} />
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs">
+              <span className="text-[10px] font-black uppercase text-sky-400">
+                Commander Solo (Battle Plan)
+              </span>
+              <h4 className="mt-0.5 font-bold text-white">
+                {randomModifiers.battlePlan.name} (
+                {randomModifiers.battlePlan.tag})
+              </h4>
+              <p className="mt-1 text-slate-300">
+                <ActionText text={randomModifiers.battlePlan.text} />
+              </p>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );
