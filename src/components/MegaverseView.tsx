@@ -805,9 +805,16 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
               {selectedNode && (
                 <div className="rounded-2xl border-2 border-red-500/40 bg-slate-900/90 p-4 shadow-xl space-y-3">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-black uppercase text-white">
-                      Batalha: {selectedNode.name} ({selectedNode.stars} 🏆)
-                    </h4>
+                    <div>
+                      <h4 className="text-sm font-black uppercase text-white">
+                        Batalha: {selectedNode.name} ({selectedNode.stars} 🏆)
+                      </h4>
+                      {selectedNode.villainId && getVillainBggStat(selectedNode.villainId) && (
+                        <p className="mt-0.5 text-[10px] font-black uppercase text-amber-300">
+                          Dificuldade: {'★'.repeat(getVillainBggStat(selectedNode.villainId)!.difficulty)} • H:{getVillainBggStat(selectedNode.villainId)!.h} O:{getVillainBggStat(selectedNode.villainId)!.o}
+                        </p>
+                      )}
+                    </div>
                     <button
                       type="button"
                       onClick={() => toggleNodeCompleted(selectedNode.id)}

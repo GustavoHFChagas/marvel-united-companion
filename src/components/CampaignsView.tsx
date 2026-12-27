@@ -24,7 +24,11 @@ import {
   NEW_S6_IDS,
   SINISTER_SIX_MEMBERS,
 } from '../data/sinisterSix';
-import { getHeroBggStat, getVillainBggStat } from '../data/bggStats';
+import {
+  BUILD_BADGE_META,
+  getHeroBggStat,
+  getVillainBggStat,
+} from '../data/bggStats';
 import { suggestHeroPool, suggestLocations } from '../utils/thematicEngine';
 import { ActionText } from './ActionText';
 
@@ -341,6 +345,19 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
                   <h3 className="text-xl font-black text-white">
                     {activeGame.title} — vs {activeGame.villain}
                   </h3>
+                  {activeGame.villainId && getVillainBggStat(activeGame.villainId) && (
+                    <div className="mt-1 flex flex-wrap gap-1.5 text-[10px] font-black uppercase">
+                      <span className="rounded bg-amber-500/20 px-2 py-0.5 text-amber-300">
+                        Dificuldade: {'★'.repeat(getVillainBggStat(activeGame.villainId)!.difficulty)}
+                      </span>
+                      <span className="rounded bg-rose-500/20 px-2 py-0.5 text-rose-200">
+                        Capangas (H): {getVillainBggStat(activeGame.villainId)!.h}
+                      </span>
+                      <span className="rounded bg-sky-500/20 px-2 py-0.5 text-sky-200">
+                        Outras (O): {getVillainBggStat(activeGame.villainId)!.o}
+                      </span>
+                    </div>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -593,8 +610,9 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
                       className="rounded-lg border border-sky-500/30 bg-sky-950/30 px-2.5 py-1 text-xs font-semibold text-sky-200"
                     >
                       {hero.name}
-                      {hs?.tokenGiver ? ' (+TK)' : ''}
-                      {hs?.hasEquipment ? ' 🛠' : ''}
+                      {hs.build ? ` • ${BUILD_BADGE_META[hs.build].icon} ${hs.build}` : ''}
+                      {hs.tokenGiver ? ' (+TK)' : ''}
+                      {hs.hasEquipment ? ' 🛠' : ''}
                     </span>
                   );
                 })}
