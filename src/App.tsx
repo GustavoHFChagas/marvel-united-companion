@@ -4,6 +4,7 @@ import { EXPANSIONS } from './data/expansions';
 import { CollectionView } from './components/CollectionView';
 import { ThematicHelper } from './components/ThematicHelper';
 import { CampaignsView } from './components/CampaignsView';
+import { MegaverseView } from './components/MegaverseView';
 
 type Tab = 'helper' | 'collection' | 'campaigns' | 'megaverse';
 
@@ -125,7 +126,7 @@ export default function App() {
               }`}
             >
               <MapIcon className="h-4 w-4" />
-              Megaverse (Fase 3)
+              Megaverse
             </button>
           </nav>
         </div>
@@ -147,17 +148,7 @@ export default function App() {
           <CampaignsView ownedExpansionIds={ownedExpansionIds} />
         )}
         {activeTab === 'megaverse' && (
-          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-8 text-center">
-            <MapIcon className="mx-auto mb-3 h-10 w-10 text-sky-400" />
-            <h2 className="text-xl font-bold text-white">
-              Fase 3: Mapa Interativo do Megaverse
-            </h2>
-            <p className="mx-auto mt-2 max-w-xl text-sm text-slate-400">
-              Em breve: réplica estática do mapa do Megaverse com nós, portais,
-              save/export JSON e integração direta com o Helper Temático em cada
-              batalha.
-            </p>
-          </div>
+          <MegaverseView ownedExpansionIds={ownedExpansionIds} />
         )}
       </main>
     </div>
