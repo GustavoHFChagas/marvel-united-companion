@@ -142,8 +142,21 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
     [activeGraph, completedSet],
   );
 
-  const readyGates = useMemo(() => {
-    const list: Array<{ sectionName: string; node: GraphNode }> = [];
+  const gateEntries = useMemo(() => {
+    const affordable: Array<{
+      sectionName: string;
+      graph: (typeof SECTION_GRAPHS)[string];
+      node: GraphNode;
+      targetLabel: string;
+      costLabel: string;
+    }> = [];
+    const locked: Array<{
+      sectionName: string;
+      node: GraphNode;
+      targetLabel: string;
+      costLabel: string;
+    }> = [];
+
     for (const sec of MEGAVERSE_SECTIONS) {
       const g =
         SECTION_GRAPHS[sec.id] ??
@@ -153,15 +166,47 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
         if (
           node.type === 'gate' &&
           reach.has(node.id) &&
-          !completedSet.has(node.id) &&
-          canAffordGate(node, save)
+          !completedSet.has(node.id)
         ) {
-          list.push({ sectionName: sec.name, node });
+          const downstreamNodes = g.edges
+            .filter(([from]) => from === node.id)
+            .map(([, to]) => g.nodes.find((n) => n.id === to))
+            .filter((n): n is GraphNode => Boolean(n));
+          const targetLabel =
+            downstreamNodes.length > 0
+              ? downstreamNodes.map((n) => n.label).join(' + ')
+              : node.label;
+          const costLabel = Object.entries(node.gateCost ?? {})
+            .map(([tag, amt]) => {
+              const meta = MEGAVERSE_TAG_META[tag as MegaverseTagKey];
+              return `${amt} ${meta?.icon ?? ''} ${meta?.label ?? tag}`;
+            })
+            .join(' + ');
+
+          if (canAffordGate(node, save)) {
+            affordable.push({
+              sectionName: sec.name,
+              graph: g,
+              node,
+              targetLabel,
+              costLabel,
+            });
+          } else {
+            locked.push({
+              sectionName: sec.name,
+              node,
+              targetLabel,
+              costLabel,
+            });
+          }
         }
       }
     }
-    return list;
+    return { affordable, locked };
   }, [completedSet, save]);
+
+  const readyGates = gateEntries.affordable;
+  const lockedReachableGates = gateEntries.locked;
 
   const readyGraphUnlocks = useMemo(() => {
     const list: Array<{ sectionName: string; node: GraphNode }> = [];
@@ -332,8 +377,30 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
     setBattleHeroKeys([]);
   }
 
-  function handlePayGate(node: GraphNode) {
-    setSave((prev) => applyGateUnlock(node, prev));
+  function handlePayGate(
+    node: GraphNode,
+    graphOverride?: (typeof SECTION_GRAPHS)[string],
+  ) {
+    const graph = graphOverride ?? activeGraph;
+    setSave((prev) => {
+      const afterGate = applyGateUnlock(node, prev);
+      if (afterGate === prev) return prev;
+      let next = afterGate;
+      const downstream = graph.edges
+        .filter(([from]) => from === node.id)
+        .map(([, to]) => graph.nodes.find((n) => n.id === to))
+        .filter(
+          (n): n is GraphNode =>
+            Boolean(n) && (n!.type === 'hero' || n!.type === 'unlock'),
+        );
+      for (const target of downstream) {
+        next = applyNodeRewards(target, next);
+        if (target.type === 'unlock' && !next.misc.includes(target.label)) {
+          next = { ...next, misc: [...next.misc, target.label] };
+        }
+      }
+      return next;
+    });
   }
 
   function handleClaimHeroOrUnlock(node: GraphNode) {
@@ -1101,8 +1168,33 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
               </span>
             </div>
 
+            {/* Current unspent tags summary */}
+            <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs">
+              <span className="font-black uppercase text-slate-400">
+                Itens disponíveis (não gastos):
+              </span>
+              {displayedTags.filter((t) => (save.tags[t] ?? 0) > 0).length === 0 ? (
+                <span className="text-slate-500">Nenhum item disponível no momento</span>
+              ) : (
+                displayedTags
+                  .filter((t) => (save.tags[t] ?? 0) > 0)
+                  .map((tag) => {
+                    const meta = MEGAVERSE_TAG_META[tag];
+                    return (
+                      <span
+                        key={tag}
+                        className={`rounded-lg border px-2 py-0.5 text-[11px] font-bold ${meta.color}`}
+                      >
+                        {meta.icon} {meta.label}: {save.tags[tag]}
+                      </span>
+                    );
+                  })
+              )}
+            </div>
+
             {readyGates.length === 0 &&
             readyGraphUnlocks.length === 0 &&
+            lockedReachableGates.length === 0 &&
             (save.specialRewards.PORTAL ?? 0) === 0 &&
             (save.specialRewards.RECOVER ?? 0) === 0 ? (
               <p className="text-xs text-slate-400">
@@ -1111,10 +1203,38 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
               </p>
             ) : (
               <div className="space-y-3">
+                {readyGates.length > 0 && (
+                  <div>
+                    <p className="mb-1.5 text-[11px] font-bold uppercase text-amber-300">
+                      Desbloquear Gastando Itens (Disponíveis com seu saldo atual):
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {readyGates.map(
+                        ({ sectionName, graph, node, targetLabel, costLabel }) => (
+                          <button
+                            key={node.id}
+                            type="button"
+                            onClick={() => handlePayGate(node, graph)}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-500 px-3 py-1.5 text-xs font-black text-slate-950 shadow transition hover:bg-amber-400"
+                          >
+                            <span>🔓 {sectionName}:</span>
+                            <span>{targetLabel}</span>
+                            {costLabel && (
+                              <span className="rounded bg-slate-950/20 px-1.5 py-0.5 text-[10px]">
+                                (-{costLabel})
+                              </span>
+                            )}
+                          </button>
+                        ),
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 {readyGraphUnlocks.length > 0 && (
                   <div>
                     <p className="mb-1.5 text-[11px] font-bold uppercase text-sky-300">
-                      Desbloquear Heróis / Itens Alcançáveis no Grafo ({readyGraphUnlocks.length}):
+                      Desbloqueios Gratuitos Alcançáveis no Grafo ({readyGraphUnlocks.length}):
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {readyGraphUnlocks.map(({ sectionName, node }) => (
@@ -1131,23 +1251,22 @@ export function MegaverseView({ ownedExpansionIds }: MegaverseViewProps) {
                   </div>
                 )}
 
-                {readyGates.length > 0 && (
+                {lockedReachableGates.length > 0 && (
                   <div>
-                    <p className="mb-1.5 text-[11px] font-bold uppercase text-slate-300">
-                      Gates Alcançáveis &amp; Pagáveis:
+                    <p className="mb-1.5 text-[11px] font-bold uppercase text-slate-400">
+                      Alcançáveis no Grafo (aguardando mais itens):
                     </p>
-                    <div className="flex flex-wrap gap-2">
-                      {readyGates.map(({ sectionName, node }) => (
-                        <button
-                          key={node.id}
-                          type="button"
-                          onClick={() => handlePayGate(node)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-500 px-3 py-1.5 text-xs font-black text-slate-950 shadow transition hover:bg-amber-400"
-                        >
-                          <span>🔓 {sectionName}:</span>
-                          <span>{node.label}</span>
-                        </button>
-                      ))}
+                    <div className="flex flex-wrap gap-1.5">
+                      {lockedReachableGates.map(
+                        ({ sectionName, node, targetLabel, costLabel }) => (
+                          <span
+                            key={node.id}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950/60 px-2.5 py-1 text-[11px] font-semibold text-slate-400"
+                          >
+                            🔒 {sectionName}: {targetLabel} (requer {costLabel})
+                          </span>
+                        ),
+                      )}
                     </div>
                   </div>
                 )}
