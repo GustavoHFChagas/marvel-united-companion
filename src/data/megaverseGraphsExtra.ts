@@ -111,8 +111,8 @@ export const EXTRA_SECTION_GRAPHS: Record<string, SectionGraph> = {
     startsUnlocked: true,
     nodes: [
       { id: 'w-start', type: 'start', label: 'START ★', x: 50, y: 84 },
-      { id: 'w-cap', type: 'hero', label: 'Captain America (Classic)', x: 44, y: 60, heroArea: 'MULTIVERSE', autoReward: { heroKeys: [{ key: 'CAPTAIN_AMERICA_CLASSIC', area: 'MULTIVERSE' }] } },
-      { id: 'w-ironman', type: 'hero', label: 'Iron Man (Civil War)', x: 56, y: 60, heroArea: 'MULTIVERSE', autoReward: { heroKeys: [{ key: 'IRON_MAN_CIVIL_WAR', area: 'MULTIVERSE' }] } },
+      { id: 'w-cap', type: 'hero', label: 'Captain America (Classic) — Escolha ❓', x: 44, y: 60, heroArea: 'MULTIVERSE', exclusiveGroup: 'war-civil-war-side', autoReward: { heroKeys: [{ key: 'CAPTAIN_AMERICA_CLASSIC', area: 'MULTIVERSE' }] } },
+      { id: 'w-ironman', type: 'hero', label: 'Iron Man (Civil War) — Escolha ❓', x: 56, y: 60, heroArea: 'MULTIVERSE', exclusiveGroup: 'war-civil-war-side', autoReward: { heroKeys: [{ key: 'IRON_MAN_CIVIL_WAR', area: 'MULTIVERSE' }] } },
       { id: 'mv-reg-clash', type: 'villain', label: 'Registration Clash', villainId: 'iron-man', stars: 5, x: 50, y: 44, autoReward: { tags: { STAR: 2, CHOICE: 1 } } },
       { id: 'w-stature', type: 'hero', label: 'Stature', x: 26, y: 82, heroArea: 'MULTIVERSE', autoReward: { heroKeys: [{ key: 'STATURE', area: 'MULTIVERSE' }] } },
       { id: 'w-stature-suit', type: 'unlock', label: "Stature's Suit", x: 38, y: 84, unlockKind: 'equipment' },

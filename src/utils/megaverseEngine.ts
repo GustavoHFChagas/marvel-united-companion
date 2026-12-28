@@ -19,11 +19,28 @@ export function computeReachableNodeIds(
   }
 
   const nodeMap = new Map(graph.nodes.map((n) => [n.id, n]));
+  const activeExclusiveChoices = new Map<string, string>();
+  for (const n of graph.nodes) {
+    if (n.exclusiveGroup && completedBtns.has(n.id)) {
+      activeExclusiveChoices.set(n.exclusiveGroup, n.id);
+    }
+  }
+  const isBlockedByExclusive = (node: GraphNode) =>
+    Boolean(
+      node.exclusiveGroup &&
+        activeExclusiveChoices.has(node.exclusiveGroup) &&
+        activeExclusiveChoices.get(node.exclusiveGroup) !== node.id,
+    );
+
   const visited = new Set<string>();
   const queue: string[] = [];
 
   for (const n of graph.nodes) {
-    if (n.type === 'start' || (graph.startsUnlocked === false && n.id.endsWith('-star-gate'))) {
+    if (
+      !isBlockedByExclusive(n) &&
+      (n.type === 'start' ||
+        (graph.startsUnlocked === false && n.id.endsWith('-star-gate')))
+    ) {
       visited.add(n.id);
       queue.push(n.id);
     }
@@ -32,7 +49,7 @@ export function computeReachableNodeIds(
   while (queue.length > 0) {
     const currId = queue.shift()!;
     const curr = nodeMap.get(currId);
-    if (!curr) continue;
+    if (!curr || isBlockedByExclusive(curr)) continue;
 
     // Uncompleted villains and unpaid gates block outgoing paths
     if (
@@ -43,7 +60,8 @@ export function computeReachableNodeIds(
     }
 
     for (const nextId of adj.get(currId) ?? []) {
-      if (!visited.has(nextId)) {
+      const nextNode = nodeMap.get(nextId);
+      if (nextNode && !isBlockedByExclusive(nextNode) && !visited.has(nextId)) {
         visited.add(nextId);
         queue.push(nextId);
       }
