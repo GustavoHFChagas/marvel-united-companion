@@ -197,4 +197,17 @@ describe('thematicEngine', () => {
     const team3 = suggestBalancedTeam(pool, 3, 1);
     expect(team3).toHaveLength(3);
   });
+
+  it('enforces mutually exclusive Civil War side choice (Cap vs Iron Man) in WAR graph', () => {
+    const warGraph = SECTION_GRAPHS.WAR;
+    const before = computeReachableNodeIds(warGraph, new Set());
+    expect(before.has('w-cap')).toBe(true);
+    expect(before.has('w-ironman')).toBe(true);
+
+    const afterCap = computeReachableNodeIds(warGraph, new Set(['w-cap']));
+    expect(afterCap.has('w-cap')).toBe(true);
+    expect(afterCap.has('w-ironman')).toBe(false);
+    expect(afterCap.has('w-iron-spider')).toBe(false);
+    expect(afterCap.has('w-stature')).toBe(true);
+  });
 });

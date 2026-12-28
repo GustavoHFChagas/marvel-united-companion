@@ -25,6 +25,7 @@ export interface GraphNode {
   autoReward?: AutoReward;
   unlockKind?: 'hero' | 'team' | 'equipment' | 'pet';
   heroArea?: 'AVX' | 'MULTIVERSE';
+  exclusiveGroup?: string;
 }
 
 export interface SectionGraph {
