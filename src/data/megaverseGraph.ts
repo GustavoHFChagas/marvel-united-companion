@@ -1,4 +1,5 @@
 import { MegaverseTagKey } from './megaverse';
+import { EXTRA_SECTION_GRAPHS } from './megaverseGraphsExtra';
 
 export type GraphNodeType = 'start' | 'villain' | 'gate' | 'hero' | 'unlock';
 
@@ -200,6 +201,7 @@ export const SECTION_GRAPHS: Record<string, SectionGraph> = {
       ['mv-sinister-x', 'mv-apocalypse-x'],
     ],
   },
+  ...EXTRA_SECTION_GRAPHS,
 };
 
 /**
