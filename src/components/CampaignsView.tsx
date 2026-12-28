@@ -196,14 +196,26 @@ export function CampaignsView({ ownedExpansionIds }: CampaignsViewProps) {
   }, [campaign.startingRoster, activeGame, progress.removedHeroes]);
 
   const campaignSuggestedTeam = useMemo(() => {
-    const activePool: HeroSuggestion[] = campaignRosterItems
-      .filter((item) => !item.removed)
+    const activeItems = campaignRosterItems.filter((item) => !item.removed);
+    const mandatoryItems = activeItems.filter((item) => item.mandatory);
+    const optionalPool: HeroSuggestion[] = activeItems
+      .filter((item) => !item.mandatory)
       .map((item) => ({
         hero: item.hero,
-        score: item.mandatory ? 100 : 10,
-        reasons: [item.mandatory ? 'Obrigatório no cenário' : 'Roster da Campanha'],
+        score: 10,
+        reasons: ['Roster da Campanha'],
       }));
-    return suggestBalancedTeam(activePool, campaignTeamSize, campaignTeamSeed);
+
+    const mandatoryHeroes = mandatoryItems
+      .slice(0, campaignTeamSize)
+      .map((item) => item.hero);
+    const remainingSlots = Math.max(0, campaignTeamSize - mandatoryHeroes.length);
+    const filled = suggestBalancedTeam(
+      optionalPool,
+      remainingSlots,
+      campaignTeamSeed,
+    );
+    return [...mandatoryHeroes, ...filled];
   }, [campaignRosterItems, campaignTeamSize, campaignTeamSeed]);
 
   const gauntletSuggestedTeam = useMemo(
